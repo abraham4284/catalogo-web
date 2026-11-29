@@ -23,10 +23,10 @@ function loadCart() {
   return (relative) => load(path.join(root, `${relative}.ts`))
 }
 
-const snapshot = { idProduct: 1, slug: 'producto', name: 'Producto', priceSale: 12.5, priceWholesale: 10, imageUrl: '/product.png', availabilityStatus: 'in_stock', stockAvailable: 5 }
+const snapshot = { unitType: null, idProduct: 1, slug: 'producto', name: 'Producto', priceSale: 12.5, priceWholesale: 10, imageUrl: '/product.png', availabilityStatus: 'in_stock', stockAvailable: 5 }
 const item = { ...snapshot, quantity: 2 }
 
-test('composition mapper preserves v4 fields and excludes catalog-only fields', () => {
+test('composition mapper preserves v5 fields and excludes catalog-only fields', () => {
   const load = loadCart()
   const { toCartSnapshot: adapt } = load('../../app/compositions/catalog-cart-snapshot')
   for (const availabilityStatus of ['in_stock', 'out_of_stock', 'on_order']) {
@@ -70,7 +70,7 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
   await t.test('persisted data validates version and rejects corruption or duplicates', () => {
     const valid = JSON.stringify({ version: 4, state: { items: [{ ...item, name: ' Producto ', gallery: [] }], total: 999 } })
     assert.deepEqual(parsePersistedCart(valid), { items: [item] })
-    for (const raw of [null, '', '{broken', 'null', '[]', JSON.stringify({ version: 1, state: { items: [item] } }), JSON.stringify({ version: 2, state: { items: [item] } }), JSON.stringify({ version: 5, state: { items: [item] } }), JSON.stringify({ version: 4, state: { items: [item, item] } }), JSON.stringify({ version: 4, state: { items: [{ ...item, quantity: 0 }] } })]) {
+    for (const raw of [null, '', '{broken', 'null', '[]', JSON.stringify({ version: 1, state: { items: [item] } }), JSON.stringify({ version: 2, state: { items: [item] } }), JSON.stringify({ version: 6, state: { items: [item] } }), JSON.stringify({ version: 4, state: { items: [item, item] } }), JSON.stringify({ version: 4, state: { items: [{ ...item, quantity: 0 }] } })]) {
       assert.deepEqual(parsePersistedCart(raw), { items: [] })
     }
     const inconsistent = { ...item, stockAvailable: 0, availabilityStatus: 'out_of_stock' }
@@ -114,7 +114,7 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
       store.getState().incrementItem(1)
       assert.equal(store.getState().items[0].quantity, 3)
       const saved = JSON.parse(values.get('catalogo-web-cart'))
-      assert.equal(saved.version, 4)
+      assert.equal(saved.version, 5)
       assert.deepEqual(Object.keys(saved.state), ['items'])
       assert.equal(saved.state.items[0].imageUrl, '/updated.png')
       const refreshed = loadCart()('store/cart.store').useCartStore
@@ -281,7 +281,7 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
       assert.doesNotThrow(() => store.getState().clearCart())
       assert.deepEqual(store.getState().items, [])
     })
-    await t.test('legacy v3 hydration migrates and the next action persists only v4 snapshots', () => {
+    await t.test('legacy v3 hydration migrates and the next action persists only v5 snapshots', () => {
       Object.defineProperty(globalThis, 'localStorage', { value: memoryStorage, configurable: true })
       values.clear()
       const { priceSale, priceWholesale, ...rest } = item
@@ -292,9 +292,9 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
       assert.equal(store.getState().items[0].quantity, 2)
       store.getState().incrementItem(1)
       const saved = JSON.parse(values.get('catalogo-web-cart'))
-      assert.equal(saved.version, 4)
+      assert.equal(saved.version, 5)
       assert.deepEqual(Object.keys(saved.state), ['items'])
-      assert.deepEqual(Object.keys(saved.state.items[0]).sort(), ['idProduct','slug','name','priceSale','priceWholesale','imageUrl','availabilityStatus','stockAvailable','quantity'].sort())
+      assert.deepEqual(Object.keys(saved.state.items[0]).sort(), ['idProduct','slug','name','priceSale','priceWholesale','imageUrl','availabilityStatus','stockAvailable','quantity','unitType'].sort())
     })
     await t.test('unavailable storage leaves in-memory actions usable', () => {
       Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('denied') } })

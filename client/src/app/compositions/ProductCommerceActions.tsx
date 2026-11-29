@@ -6,11 +6,11 @@ import { ProductInquiryLink } from '@/features/whatsapp'
 import { toCartSnapshot, type CommerceProduct } from './catalog-cart-snapshot'
 
 export function ProductCommerceActions({ product }: { product: CommerceProduct }) {
-  const { idProduct, slug, name, priceSale, priceWholesale, imageUrl, availabilityStatus, stockAvailable } = product
+  const { unitType, idProduct, slug, name, priceSale, priceWholesale, imageUrl, availabilityStatus, stockAvailable } = product
   const reconcileItem = useCartStore((state) => state.reconcileItem)
   useEffect(() => {
-    reconcileItem(toCartSnapshot({ idProduct, slug, name, priceSale, priceWholesale, imageUrl, availabilityStatus, stockAvailable }))
-  }, [reconcileItem, idProduct, slug, name, priceSale, priceWholesale, imageUrl, availabilityStatus, stockAvailable])
+    reconcileItem(toCartSnapshot({ unitType, idProduct, slug, name, priceSale, priceWholesale, imageUrl, availabilityStatus, stockAvailable }))
+  }, [reconcileItem, unitType, idProduct, slug, name, priceSale, priceWholesale, imageUrl, availabilityStatus, stockAvailable])
 
   const snapshot = toCartSnapshot(product)
   return (

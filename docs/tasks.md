@@ -455,3 +455,13 @@ Implementado en dev por confirmación del usuario; qa es su referencia de revisi
 - [x] Lint/build y 27 pruebas relacionadas correctos. Suite completa 147/148 por discrepancia previa del emoji WhatsApp.
 - [x] Edge en seis anchos, zoom 200%, click en icono/texto, teclado y validación/handoff del formulario. Evidencia en docs/contact-local-validation.md.
 - [ ] Smoke desplegado en QA y aplicaciones Android/iOS reales antes de promoción manual.
+
+## F1 — Política mayorista AMOUNT/QUANTITY y unitType — 2026-11-29
+- [x] Contrato público con tipo activo, mínimos nullable y cinco unidades canónicas; datos inválidos cierran wholesale sin romper retail.
+- [x] Cálculo por importe mayorista o cantidad UNIT, sin combinar criterios ni precios por línea.
+- [x] Cart v5: migración v3/v4, unidad pendiente en hidratación, reconciliación y protección de checkout frente a snapshots viejos.
+- [x] Progreso/ARIA/copy/FAQ dinámicos y reconocimiento de clientes mayoristas por WhatsApp.
+- [x] 104 pruebas relacionadas pasan; suite completa 161/162 (única falla previa de emoji WhatsApp). Lint/build correctos.
+- [x] HTTP local real: negocio, listado y detalle 200, policy QUANTITY/3 y unitType coincidente. Smoke fixtures 320/375/390/1440, checkout y dos pestañas sin bucle.
+- [ ] Gate de API QA remota: falta dominio completo. La ruta /api/public/catalog fue confirmada, no identifica el host QA.
+- [ ] Smoke desplegado y dispositivos físicos antes de promoción manual. Evidencia docs/wholesale-amount-quantity-catalog-validation.md.

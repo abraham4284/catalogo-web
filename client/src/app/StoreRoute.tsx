@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { StoreLayout } from '@/shared/components/layout/StoreLayout'
 import { FeedbackToaster } from '@/shared/components/ui/FeedbackToaster'
-import { calculateCartItemCount, useCartStore } from '@/features/cart'
+import { calculateCartItemCount, hasSamePersistedCart, useCartStore } from '@/features/cart'
 import { storefrontContent } from '@/content/storefront-content'
 import { useStorefrontUi } from './storefront-ui.store'
 import { StorePanels } from './compositions/StorePanels'
@@ -17,6 +17,14 @@ import { isProductDetailPath, useProductEntryScroll } from './compositions/usePr
 export function StoreRoute() {
   const { pathname, key } = useLocation()
   useProductEntryScroll(pathname, key)
+  useEffect(() => {
+    const synchronizeCart = (event: StorageEvent) => {
+      if ((event.key === 'catalogo-web-cart' || event.key === null)
+        && !hasSamePersistedCart(event.newValue, useCartStore.getState().items)) void useCartStore.persist.rehydrate()
+    }
+    window.addEventListener('storage', synchronizeCart)
+    return () => window.removeEventListener('storage', synchronizeCart)
+  }, [])
   const previousPath = useRef(pathname)
   const cartCount = useCartStore((state) => calculateCartItemCount(state.items))
   const { effectiveSubtotal: cartTotal } = useStorefrontPricing()

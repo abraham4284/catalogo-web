@@ -28,7 +28,7 @@ export function WholesaleNotice({ inquiryHref }: { inquiryHref?: string }) {
   const policy = useCatalogPricing()
   if (!policy?.wholesaleEnabled) return null
   return <p className="text-sm leading-relaxed text-muted-foreground">
-    ¿Querés acceder a precios mayoristas? Consultanos las condiciones vigentes según categoría.
+    ¿Querés acceder a precios mayoristas? Consultanos la condición mayorista vigente para tu compra.
     {inquiryHref && (
       <>{' '}<a href={inquiryHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2">Consultar condiciones →</a></>
     )}

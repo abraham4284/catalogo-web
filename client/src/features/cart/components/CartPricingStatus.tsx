@@ -10,17 +10,27 @@ export function CartPricingStatus({ pricing, variant = 'full' }: { pricing: Cart
   if (!pricing.wholesaleEnabled || pricing.lines.length === 0) return null
   const wholesale = pricing.effectivePricingType === 'WHOLESALE'
   const progress = getWholesaleProgress(pricing)
+  const quantity = pricing.wholesaleQualificationType === 'QUANTITY'
+  const candidate = quantity ? pricing.wholesaleCandidateQuantity : pricing.wholesaleCandidateAmount
+  const minimum = quantity ? pricing.wholesaleMinimumQuantity : pricing.wholesaleMinimumAmount
+  const progressLabel = quantity ? `${candidate} / ${minimum} unidades` : `${formatCurrency(candidate)} / ${formatCurrency(minimum ?? 0)}`
+  const remaining = pricing.wholesaleQuantityRemaining
+  const missingLabel = quantity ? `${remaining === 1 ? 'Te falta' : 'Te faltan'} ${remaining} ${remaining === 1 ? 'unidad' : 'unidades'}` : `Te faltan ${formatCurrency(pricing.wholesaleAmountRemaining)}`
 
   if (!pricing.allItemsHaveWholesalePrice) {
     return <p className="border-t pt-4 text-sm leading-relaxed">Este carrito incluye productos que solo tienen precio minorista.</p>
   }
+
+  if (quantity && !pricing.allUnitTypesKnown) return <p className="border-t pt-4 text-sm">No pudimos confirmar las unidades que califican para mayorista. Por ahora aplicamos precios minoristas.</p>
+
+  if (progress === undefined) return <p className="border-t pt-4 text-sm">No pudimos calcular el progreso mayorista con los datos actuales.</p>
 
   return <div className={`space-y-3 text-sm leading-relaxed ${wholesale ? '' : 'border-t pt-4'}`}>
     {wholesale ? <p>Ahorrás {formatCurrency(pricing.wholesaleSavings)}</p> : <>
       {variant === 'full' && <h3 className="font-medium">Acceso mayorista</h3>}
       {progress !== undefined && <div className="space-y-1">
         <p className="text-muted-foreground">Progreso mayorista</p>
-        <p className="font-medium tabular-nums">{formatCurrency(pricing.wholesaleCandidate)} / {formatCurrency(pricing.wholesaleMinimumAmount)}</p>
+        <p className="font-medium tabular-nums">{progressLabel}</p>
       </div>}
     </>}
     {progress !== undefined && <div
@@ -29,14 +39,14 @@ export function CartPricingStatus({ pricing, variant = 'full' }: { pricing: Cart
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={progress}
-      aria-valuetext={wholesale ? 'Mínimo mayorista alcanzado' : `${formatCurrency(pricing.wholesaleCandidate)} de ${formatCurrency(pricing.wholesaleMinimumAmount)} en valor mayorista`}
+      aria-valuetext={wholesale ? 'Mínimo mayorista alcanzado' : quantity ? `${candidate} de ${minimum} unidades` : `${formatCurrency(candidate)} de ${formatCurrency(minimum ?? 0)} en valor mayorista`}
       className="h-2 overflow-hidden rounded-full bg-muted"
     >
       <div className="h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-200" style={{ width: `${progress}%` }} />
     </div>}
     {!wholesale && <>
-      <p>Te faltan {formatCurrency(pricing.wholesaleAmountRemaining)} {variant === 'compact' ? 'para mayorista.' : 'para acceder a precios mayoristas.'}</p>
-      <p className="text-sm text-muted-foreground">{variant === 'compact' ? 'Calculado con precios mayoristas.' : 'El progreso se calcula usando los precios mayoristas de los productos de tu carrito.'}</p>
+      <p>{missingLabel} {variant === 'compact' ? 'para mayorista.' : 'para acceder a precios mayoristas.'}</p>
+      <p className="text-sm text-muted-foreground">{quantity ? 'Solo cuentan productos vendidos por unidad; podés combinar productos.' : variant === 'compact' ? 'Calculado con precios mayoristas.' : 'El progreso se calcula usando los precios mayoristas de los productos de tu carrito.'}</p>
     </>}
   </div>
 }

@@ -15,6 +15,6 @@ export function CartSummary({ pricing }: { pricing: CartPricing }) {
       </dl>
       <CartPricingStatus pricing={pricing} />
     </div>
-    {pricing.wholesaleEnabled && <p className="text-sm leading-relaxed text-muted-foreground">¿Ya sos cliente mayorista? Escribinos por WhatsApp para conservar tu condición mayorista.</p>}
+    {pricing.wholesaleEnabled && <p className="text-sm leading-relaxed text-muted-foreground">¿Ya sos cliente mayorista? Escribinos por WhatsApp para identificar tu condición mayorista en Cajora.</p>}
   </section>
 }

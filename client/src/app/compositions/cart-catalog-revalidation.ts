@@ -1,4 +1,4 @@
-import type { AddCartItemInput } from '@/features/cart'
+import type { CartItem, AddCartItemInput } from '@/features/cart'
 import { toCartSnapshot, type CommerceProduct } from './catalog-cart-snapshot'
 
 export type CartVerificationTarget = Pick<AddCartItemInput, 'idProduct' | 'slug'>
@@ -31,4 +31,9 @@ export async function revalidateCartProducts(
     else failedProductIds.push(targets[index].idProduct)
   })
   return { snapshots, failedProductIds }
+}
+
+// Excludes quantity: changing quantity uses the same verified commercial snapshot.
+export function getCartSnapshotKey(items: readonly CartItem[]): string {
+  return JSON.stringify([...items].sort((a, b) => a.idProduct - b.idProduct).map(item => toCartSnapshot(item)))
 }
