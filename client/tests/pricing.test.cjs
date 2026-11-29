@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');const root=path.resolve(__dirname,'../src'),cache=new Map();function load(name){const file=path.resolve(root,name+'.ts');if(cache.has(file))return cache.get(file).exports;const m={exports:{}};cache.set(file,m);const output=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;const req=s=>s.startsWith('@/')?load(s.slice(2)):s.startsWith('.')?load(path.relative(root,path.resolve(path.dirname(file),s))):require(s);new Function('require','module','exports',output)(req,m,m.exports);return m.exports}
 
 const { calculateCartPricing: pricing, hasValidWholesalePrice } = load('features/cart/domain/pricing')
-const policy = { wholesaleEnabled: true, wholesaleMinimumAmount: 50000 }
-const item = { idProduct: 1, slug: 'uno', name: 'Uno', priceSale: 40000, priceWholesale: 25000, quantity: 1, stockAvailable: 20, availabilityStatus: 'in_stock', imageUrl: null }
+const policy = { wholesaleEnabled: true, wholesaleQualificationType: 'AMOUNT', wholesaleMinimumQuantity: null, wholesaleMinimumAmount: 50000 }
+const item = { unitType: null, idProduct: 1, slug: 'uno', name: 'Uno', priceSale: 40000, priceWholesale: 25000, quantity: 1, stockAvailable: 20, availabilityStatus: 'in_stock', imageUrl: null }
 
 test('disabled and unavailable policy retain retail, and empty never qualifies', () => {
   for (const rule of [undefined, { ...policy, wholesaleEnabled: false }]) {

@@ -9,7 +9,7 @@ const { MemoryRouter } = require('react-router-dom')
 let previewItems = []
 const root = path.resolve(__dirname, '../src')
 const cache = new Map()
-let policy = { wholesaleEnabled: true, wholesaleMinimumAmount: 50000 }
+let policy = { wholesaleEnabled: true, wholesaleQualificationType: 'AMOUNT', wholesaleMinimumQuantity: null, wholesaleMinimumAmount: 50000 }
 function load(name) {
   const base = path.resolve(root, name)
   if (base.endsWith(path.join('store', 'cart.store'))) return { useCartStore: selector => selector({ items: previewItems }) }
@@ -30,26 +30,26 @@ const { CartPreview } = load('features/cart/components/CartPreview')
 const { calculateCartPricing } = load('features/cart/domain/pricing')
 const { formatCurrency } = load('shared/utils/format-currency')
 const render = (component, props) => renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(component, props)))
-const base = { wholesaleEnabled: true, lines: [{}], allItemsHaveWholesalePrice: true, wholesaleCandidate: 0, wholesaleMinimumAmount: 50000 }
+const base = { wholesaleQualificationType: 'AMOUNT', wholesaleCandidateAmount: 0, totalsValid: true, wholesaleCandidateValid: true, wholesaleQuantityValid: true, wholesaleEnabled: true, lines: [{}], allItemsHaveWholesalePrice: true, wholesaleCandidate: 0, wholesaleMinimumAmount: 50000 }
 const item = { idProduct: 1, slug: 'uno', name: 'Uno', priceSale: 90000, priceWholesale: 25000, quantity: 1, stockAvailable: 10, availabilityStatus: 'in_stock', imageUrl: null }
 
 test('visual progress uses only wholesale candidate, caps at 100 and preserves decimals', () => {
   for (const [candidate, expected] of [[0,0],[1,0.002],[25000,50],[49999,99.998],[50000,100],[50001,100],[Number.MAX_VALUE,100]]) {
-    const result = progress({ ...base, wholesaleCandidate: candidate, retailSubtotal: 999999, effectiveSubtotal: 999999 })
+    const result = progress({ ...base, wholesaleCandidateAmount: candidate, retailSubtotal: 999999, effectiveSubtotal: 999999 })
     assert(Math.abs(result - expected) < 1e-9)
     assert(result >= 0 && result <= 100)
   }
-  assert.equal(progress({ ...base, wholesaleMinimumAmount: 1.5, wholesaleCandidate: .75 }),50)
+  assert.equal(progress({ ...base, wholesaleMinimumAmount: 1.5, wholesaleCandidateAmount: .75 }),50)
 })
 test('visual progress guards invalid amounts and nonpositive minimum', () => {
   for (const minimum of [0,-1,NaN,Infinity]) assert.equal(progress({ ...base, wholesaleMinimumAmount: minimum }),undefined)
-  for (const candidate of [-1,NaN,Infinity]) assert.equal(progress({ ...base, wholesaleCandidate: candidate }),undefined)
+  for (const candidate of [-1,NaN,Infinity]) assert.equal(progress({ ...base, wholesaleCandidateAmount: candidate }),undefined)
 })
 test('disabled, empty and retail-only lines suppress progress', () => {
   for (const update of [{wholesaleEnabled:false},{lines:[]},{allItemsHaveWholesalePrice:false}]) assert.equal(progress({...base,...update}),undefined)
 })
 test('valid wholesale remains dominant with retail visible and no strike-through', () => {
-  policy = { wholesaleEnabled:true, wholesaleMinimumAmount:50000 }
+  policy = { wholesaleEnabled: true, wholesaleQualificationType: 'AMOUNT', wholesaleMinimumQuantity: null, wholesaleMinimumAmount:50000 }
   const html = render(ProductPrices,{priceSale:30000,priceWholesale:20000})
   assert(html.indexOf(formatCurrency(20000)) < html.indexOf(formatCurrency(30000)))
   assert(html.includes('Mayorista'))
@@ -67,13 +67,13 @@ test('missing and invalid wholesale render neutral Solo minorista without fake z
   }
 })
 test('disabled policy keeps plain retail presentation', () => {
-  policy = { wholesaleEnabled:false,wholesaleMinimumAmount:50000 }
+  policy = { wholesaleEnabled: false, wholesaleQualificationType: 'AMOUNT', wholesaleMinimumQuantity: null, wholesaleMinimumAmount:50000 }
   const html=render(ProductPrices,{priceSale:30000,priceWholesale:20000})
   assert(html.includes(formatCurrency(30000)))
   assert(!html.includes('Mayorista'))
   assert(!html.includes('Solo minorista'))
   assert.equal(render(WholesaleNotice,{}),'')
-  policy={wholesaleEnabled:true,wholesaleMinimumAmount:50000}
+  policy={wholesaleEnabled: true, wholesaleQualificationType: 'AMOUNT', wholesaleMinimumQuantity: null, wholesaleMinimumAmount:50000}
 })
 test('catalog notice omits the minimum and renders a CTA only with a configured inquiry link', () => {
   const inquiryHref = 'https://wa.me/5491123456789?text=Consulta'
@@ -83,7 +83,7 @@ test('catalog notice omits the minimum and renders a CTA only with a configured 
   assert(html.includes(`href="${inquiryHref}"`))
   assert(html.includes('Consultar condiciones →'))
   const withoutLink = render(WholesaleNotice, {})
-  assert(withoutLink.includes('Consultanos las condiciones vigentes según categoría.'))
+  assert(withoutLink.includes('Consultanos la condición mayorista vigente para tu compra.'))
   assert(!withoutLink.includes('<a '))
 })
 test('partial cart progress is accessible and compact variant omits the full explanatory paragraph', () => {

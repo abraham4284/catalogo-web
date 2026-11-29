@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript')
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{MemoryRouter}=require('react-router-dom')
-const root=path.resolve(__dirname,'../src'),cache=new Map(),policy={wholesaleEnabled:true,wholesaleMinimumAmount:12345}
+const root=path.resolve(__dirname,'../src'),cache=new Map(),policy={wholesaleEnabled: true, wholesaleQualificationType: 'AMOUNT', wholesaleMinimumQuantity: null, wholesaleMinimumAmount:12345}
 const noop=()=>null
 let whatsappNumber = '5491123456789'
 const shareBrowser = {}
@@ -48,7 +48,7 @@ const render=(component,props)=>renderToStaticMarkup(React.createElement(MemoryR
 const {ProductDetail}=load('features/catalog/components/ProductDetail')
 const {storefrontContent,getProductFaq}=load('content/storefront-content')
 const {formatCurrency}=load('shared/utils/format-currency')
-const product={idProduct:1,slug:'producto',name:'Producto',description:'Descripción completa.',price:999,priceSale:22000,priceWholesale:19000,imageUrl:null,gallery:[],richContent:null,category:{slug:'categoria',name:'Categoría',idProductCategory:1},availabilityStatus:'in_stock',saleMode:'stock',availabilityNote:null,stockAvailable:10}
+const product={unitType:'UNIT',idProduct:1,slug:'producto',name:'Producto',description:'Descripción completa.',price:999,priceSale:22000,priceWholesale:19000,imageUrl:null,gallery:[],richContent:null,category:{slug:'categoria',name:'Categoría',idProductCategory:1},availabilityStatus:'in_stock',saleMode:'stock',availabilityNote:null,stockAvailable:10}
 
 test('Home feed inserts categories in DOM order and renders each product only once', () => {
  const { HomeProductFeed } = load('pages/home/components/HomeProductFeed')
@@ -234,7 +234,7 @@ test('order policy and short contextual FAQ are preserved without wholesale FAQ 
 test('global notice is rendered by CatalogPage and removed from HomePage',()=>{
  const catalog=render(load('pages/catalog/CatalogPage').CatalogPage)
  const home=render(load('pages/home/HomePage').HomePage)
- const copy = '¿Querés acceder a precios mayoristas? Consultanos las condiciones vigentes según categoría.'
+ const copy = '¿Querés acceder a precios mayoristas? Consultanos la condición mayorista vigente para tu compra.'
  const message = '¡Hola! Quisiera consultar las condiciones y los mínimos vigentes para acceder como cliente mayorista de VITRUNO. ¿Me pueden ayudar?'
  assert(catalog.includes(copy))
  assert(catalog.includes(`href="https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer"`))
@@ -248,7 +248,7 @@ test('FAQ contains the six wholesale questions beside the intact order group usi
  assert(wholesale&&order)
  assert.deepEqual(wholesale.items.map(item=>item.question),[
  '¿Cuál es la diferencia entre precio minorista y mayorista?',
- '¿Hay un monto mínimo de compra para acceder a precios mayoristas?',
+ '¿Cómo accedo a precios mayoristas?',
  '¿Cómo se calcula el mínimo mayorista?',
  '¿Qué pasa si no llego al mínimo?',
  '¿Qué significa “Solo minorista”?',
@@ -264,7 +264,7 @@ test('FAQ contains the six wholesale questions beside the intact order group usi
 test('wholesale FAQ explains conditions in commercial language without a hardcoded minimum',()=>{
  const group=storefrontContent.faq.find(item=>item.question==='Compras minoristas y mayoristas')
  const copy=group.items.map(item=>item.answer).join(' ')
- for(const text of['precios mayoristas','pueden variar según la categoría','Podés comprar igualmente','no se activa automáticamente','WhatsApp'])assert(copy.includes(text))
+ for(const text of['precio mayorista','importe de compra o cantidad de unidades','Podés comprar igualmente','no se activa automáticamente','WhatsApp'])assert(copy.includes(text))
  assert(!/\d|\$|wholesaleCandidate|pricingType|effectiveSubtotal|priceWholesale/.test(JSON.stringify(group)))
 })
 

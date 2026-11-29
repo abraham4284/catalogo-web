@@ -30,7 +30,7 @@ function loadCatalog() {
 }
 
 const category = { idProductCategory: 1, name: 'Categoría de prueba', slug: 'categoria-prueba' }
-const product = {
+const product = { unitType: 'UNIT',
   idProduct: 2, slug: 'producto-prueba', name: 'Producto de prueba', description: null, price: 999, priceSale: 10, priceWholesale: 8,
   imageUrl: null, category, saleMode: 'stock', availabilityStatus: 'out_of_stock', availabilityNote: null, stockAvailable: 0, secondaryImageUrl: null,
 }
@@ -234,7 +234,7 @@ test('catalog boundary: contracts, inputs, transport and lazy configuration', as
   const rejectsWith = (code, extra = () => true) => (error) => error instanceof CatalogError && error.code === code && extra(error)
 
   await t.test('all four endpoints return validated data and retain pagination aliases', async () => {
-    const business = { name: 'Negocio', slug: 'negocio', logoUrl: null, businessType: null, pricing: { wholesaleEnabled: true, wholesaleMinimumAmount: 50000 } }
+    const business = { name: 'Negocio', slug: 'negocio', logoUrl: null, businessType: null, pricing: { wholesaleEnabled: true, wholesaleQualificationType: 'AMOUNT', wholesaleMinimumQuantity: null, wholesaleMinimumAmount: 50000 } }
     success({ ...business, idBusiness: 99 })
     assert.deepEqual(await api.getCatalogBusiness(), business)
     assert.equal(lastConfig.url, '/catalog')
@@ -349,7 +349,7 @@ test('wholesale policy and dual product prices have explicit public schemas', ()
   const { load, src } = loadCatalog()
   const { catalogBusinessSchema: business, catalogProductListItemSchema: schema } = load(path.join(src, 'features/catalog/schemas/catalog.schemas.ts'))
   for (const wholesaleEnabled of [false,true]) assert(business.safeParse({name:'Vitruno',slug:'vitruno',logoUrl:null,businessType:null,pricing:{wholesaleEnabled,wholesaleMinimumAmount:12500.5}}).success)
-  assert(!business.safeParse({name:'Vitruno',slug:'vitruno',logoUrl:null,businessType:null,pricing:{wholesaleEnabled:true,wholesaleMinimumAmount:null}}).success)
+  assert.equal(business.parse({name:'Vitruno',slug:'vitruno',logoUrl:null,businessType:null,pricing:{wholesaleEnabled: true, wholesaleQualificationType: 'AMOUNT', wholesaleMinimumQuantity: null, wholesaleMinimumAmount:null}}).pricing, null)
   const result=schema.parse(product)
   assert.equal(result.priceSale,10)
   assert.equal(result.priceWholesale,8)
