@@ -474,3 +474,12 @@ Implementado en dev por confirmación del usuario; qa es su referencia de revisi
 - [x] Registrar aclaración del propietario: no hay QA desplegado. La falta de host mencionada en F1 era una limitación histórica, no una URL aún por solicitar.
 - [ ] Promoción manual dev → qa de F2; validación desplegada y dispositivos físicos pendientes antes de recomendar qa → master según los gates originales.
 - [x] GO técnico local / NO-GO de liberación a master; informe docs/wholesale-f2-qa-release-validation.md. Sin cambios al motor F1 ni operaciones Git de escritura.
+
+## F3 — Auditoría final y liberación condicionada — 2026-11-29
+- [x] Confirmar PR #87/F1 y #88/F2 fusionados en qa; dev 882439a y qa 065e966 tienen árbol idéntico. Master 9d9b83f y merge base comparten árbol: diferencia funcional F1/F2 de 38 archivos, sin inferir conflictos por diverged.
+- [x] Repetir suite completa 162/162, lint y build sin errores/warnings; smoke real local y fixtures en 320/375/390/768/1440, parsing de API HTTP 200 y paridad unidad/precios/stock.
+- [x] Auditar política única, UNIT, precio mayorista de todas las líneas, v5/reconciliación, snapshots obsoletos, checkout, storage y WhatsApp sin cambios al motor.
+- [x] Registrar aceptación expresa del propietario de ausencia de staging y dispositivos físicos pendientes. GO para preparar PR manual condicionado; API productiva no identificada ni consultada.
+- [x] Preparar docs/wholesale-f3-release-gate-validation.md y docs/wholesale-f3-qa-to-master-pr.md; identificar Railway, plan postdeploy y límites de rollback v5→v4.
+- [ ] Propietario: promover documentación dev → qa, revisar diff/conflictos del PR real y confirmar revisión recuperable en Railway antes de publicar. Sin rollback disponible, mantener NO-GO operativo.
+- [ ] Propietario: promoción qa → master/despliegue manual y smoke inmediato con API configurada y Android/Chrome/iOS/Safari. Codex no publicó ni envió mensajes.
