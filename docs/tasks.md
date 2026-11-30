@@ -465,3 +465,12 @@ Implementado en dev por confirmación del usuario; qa es su referencia de revisi
 - [x] HTTP local real: negocio, listado y detalle 200, policy QUANTITY/3 y unitType coincidente. Smoke fixtures 320/375/390/1440, checkout y dos pestañas sin bucle.
 - [ ] Gate de API QA remota: falta dominio completo. La ruta /api/public/catalog fue confirmada, no identifica el host QA.
 - [ ] Smoke desplegado y dispositivos físicos antes de promoción manual. Evidencia docs/wholesale-amount-quantity-catalog-validation.md.
+
+## F2 — Cierre de integración local y suite WhatsApp — 2026-11-29
+- [x] Corregir únicamente la expectativa heredada del saludo general sin emoji; mensaje comercial y aserciones de seguridad conservados.
+- [x] WhatsApp 10/10, suite completa 162/162 y suites mayoristas/carrito relacionadas 104/104; lint, build y diff check aprobados.
+- [x] Contrato Cajora local real: HTTP 200 y parsing de negocio/listado/detalle; QUANTITY dinámico de 3 UNIT. Frontend existente localhost:5173 con API localhost:3000/api/public.
+- [x] Smoke real y fixtures en 320/375/390/768/1440; progreso/ARIA, WhatsApp preparado, carrito v3/v4/v5, revalidación, stock, encargo, retry y dos pestañas sin bucles.
+- [x] Registrar aclaración del propietario: no hay QA desplegado. La falta de host mencionada en F1 era una limitación histórica, no una URL aún por solicitar.
+- [ ] Promoción manual dev → qa de F2; validación desplegada y dispositivos físicos pendientes antes de recomendar qa → master según los gates originales.
+- [x] GO técnico local / NO-GO de liberación a master; informe docs/wholesale-f2-qa-release-validation.md. Sin cambios al motor F1 ni operaciones Git de escritura.
