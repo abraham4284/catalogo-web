@@ -1,5 +1,8 @@
+export type WholesaleQualificationType = 'AMOUNT' | 'QUANTITY'
 export type WholesalePolicy = {
   wholesaleEnabled: boolean
-  wholesaleMinimumAmount: number
+  wholesaleQualificationType: WholesaleQualificationType
+  wholesaleMinimumAmount: number | null
+  wholesaleMinimumQuantity: number | null
 }
 export type PricingType = 'RETAIL' | 'WHOLESALE'

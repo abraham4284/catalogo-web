@@ -9,3 +9,5 @@ export type { CartItem, AddCartItemInput, CartAvailabilityStatus } from './types
 
 export { calculateCartPricing } from './domain/pricing'
 export type { CartPricing } from './domain/pricing'
+
+export { hasSamePersistedCart } from './store/cart.storage'

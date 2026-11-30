@@ -455,3 +455,31 @@ Implementado en dev por confirmación del usuario; qa es su referencia de revisi
 - [x] Lint/build y 27 pruebas relacionadas correctos. Suite completa 147/148 por discrepancia previa del emoji WhatsApp.
 - [x] Edge en seis anchos, zoom 200%, click en icono/texto, teclado y validación/handoff del formulario. Evidencia en docs/contact-local-validation.md.
 - [ ] Smoke desplegado en QA y aplicaciones Android/iOS reales antes de promoción manual.
+
+## F1 — Política mayorista AMOUNT/QUANTITY y unitType — 2026-11-29
+- [x] Contrato público con tipo activo, mínimos nullable y cinco unidades canónicas; datos inválidos cierran wholesale sin romper retail.
+- [x] Cálculo por importe mayorista o cantidad UNIT, sin combinar criterios ni precios por línea.
+- [x] Cart v5: migración v3/v4, unidad pendiente en hidratación, reconciliación y protección de checkout frente a snapshots viejos.
+- [x] Progreso/ARIA/copy/FAQ dinámicos y reconocimiento de clientes mayoristas por WhatsApp.
+- [x] 104 pruebas relacionadas pasan; suite completa 161/162 (única falla previa de emoji WhatsApp). Lint/build correctos.
+- [x] HTTP local real: negocio, listado y detalle 200, policy QUANTITY/3 y unitType coincidente. Smoke fixtures 320/375/390/1440, checkout y dos pestañas sin bucle.
+- [ ] Gate de API QA remota: falta dominio completo. La ruta /api/public/catalog fue confirmada, no identifica el host QA.
+- [ ] Smoke desplegado y dispositivos físicos antes de promoción manual. Evidencia docs/wholesale-amount-quantity-catalog-validation.md.
+
+## F2 — Cierre de integración local y suite WhatsApp — 2026-11-29
+- [x] Corregir únicamente la expectativa heredada del saludo general sin emoji; mensaje comercial y aserciones de seguridad conservados.
+- [x] WhatsApp 10/10, suite completa 162/162 y suites mayoristas/carrito relacionadas 104/104; lint, build y diff check aprobados.
+- [x] Contrato Cajora local real: HTTP 200 y parsing de negocio/listado/detalle; QUANTITY dinámico de 3 UNIT. Frontend existente localhost:5173 con API localhost:3000/api/public.
+- [x] Smoke real y fixtures en 320/375/390/768/1440; progreso/ARIA, WhatsApp preparado, carrito v3/v4/v5, revalidación, stock, encargo, retry y dos pestañas sin bucles.
+- [x] Registrar aclaración del propietario: no hay QA desplegado. La falta de host mencionada en F1 era una limitación histórica, no una URL aún por solicitar.
+- [ ] Promoción manual dev → qa de F2; validación desplegada y dispositivos físicos pendientes antes de recomendar qa → master según los gates originales.
+- [x] GO técnico local / NO-GO de liberación a master; informe docs/wholesale-f2-qa-release-validation.md. Sin cambios al motor F1 ni operaciones Git de escritura.
+
+## F3 — Auditoría final y liberación condicionada — 2026-11-29
+- [x] Confirmar PR #87/F1 y #88/F2 fusionados en qa; dev 882439a y qa 065e966 tienen árbol idéntico. Master 9d9b83f y merge base comparten árbol: diferencia funcional F1/F2 de 38 archivos, sin inferir conflictos por diverged.
+- [x] Repetir suite completa 162/162, lint y build sin errores/warnings; smoke real local y fixtures en 320/375/390/768/1440, parsing de API HTTP 200 y paridad unidad/precios/stock.
+- [x] Auditar política única, UNIT, precio mayorista de todas las líneas, v5/reconciliación, snapshots obsoletos, checkout, storage y WhatsApp sin cambios al motor.
+- [x] Registrar aceptación expresa del propietario de ausencia de staging y dispositivos físicos pendientes. GO para preparar PR manual condicionado; API productiva no identificada ni consultada.
+- [x] Preparar docs/wholesale-f3-release-gate-validation.md y docs/wholesale-f3-qa-to-master-pr.md; identificar Railway, plan postdeploy y límites de rollback v5→v4.
+- [ ] Propietario: promover documentación dev → qa, revisar diff/conflictos del PR real y confirmar revisión recuperable en Railway antes de publicar. Sin rollback disponible, mantener NO-GO operativo.
+- [ ] Propietario: promoción qa → master/despliegue manual y smoke inmediato con API configurada y Android/Chrome/iOS/Safari. Codex no publicó ni envió mensajes.

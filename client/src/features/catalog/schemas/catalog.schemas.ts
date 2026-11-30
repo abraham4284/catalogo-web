@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { productUnitTypeSchema } from '@/shared/schemas/product-unit'
+import { wholesalePolicySchema } from '@/shared/schemas/wholesale-policy'
 import { publicSlugSchema } from '@/shared/schemas/public-slug'
 import { productRichContentSchema } from './catalog-rich-content.schemas'
 
@@ -12,7 +14,7 @@ export const catalogBusinessSchema = z.object({
   slug: z.string(),
   logoUrl: z.string().nullable(),
   businessType: z.string().nullable(),
-  pricing: z.object({ wholesaleEnabled: z.boolean(), wholesaleMinimumAmount: z.number().finite().nonnegative() }),
+  pricing: wholesalePolicySchema.nullable().catch(null),
 })
 
 export const catalogCategorySchema = z.object({
@@ -36,6 +38,7 @@ const catalogProductBaseSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   price: z.number(), // Compatibility only; commercial calculations use the explicit prices.
+  unitType: productUnitTypeSchema.nullable().catch(null),
   priceSale: z.number().finite().nonnegative(),
   priceWholesale: z.number().finite().positive().nullable().catch(null),
   imageUrl: z.string().nullable(),

@@ -30,3 +30,5 @@ export type CatalogFieldError = NonNullable<z.infer<typeof catalogErrorEnvelopeS
 
 export type ProductSaleMode = z.infer<typeof productSaleModeSchema>
 export type ProductAvailabilityStatus = z.infer<typeof productAvailabilityStatusSchema>
+
+export type { ProductUnitType } from '@/shared/schemas/product-unit'

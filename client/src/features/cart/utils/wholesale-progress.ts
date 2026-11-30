@@ -1,12 +1,13 @@
 import type { CartPricing } from '../domain/pricing'
 
-type ProgressInput = Pick<CartPricing, 'wholesaleEnabled' | 'lines' | 'allItemsHaveWholesalePrice' | 'wholesaleCandidate' | 'wholesaleMinimumAmount'>
+type ProgressInput = Pick<CartPricing, 'wholesaleEnabled' | 'lines' | 'allItemsHaveWholesalePrice' | 'allUnitTypesKnown' | 'wholesaleQualificationType' | 'wholesaleCandidateAmount' | 'wholesaleMinimumAmount' | 'wholesaleCandidateQuantity' | 'wholesaleMinimumQuantity' | 'totalsValid' | 'wholesaleCandidateValid' | 'wholesaleQuantityValid'>
 
-// Visual derivation only: eligibility and amounts remain owned by cart pricing.
 export function getWholesaleProgress(pricing: ProgressInput): number | undefined {
-  const { wholesaleEnabled, lines, allItemsHaveWholesalePrice, wholesaleCandidate, wholesaleMinimumAmount } = pricing
-  if (!wholesaleEnabled || lines.length === 0 || !allItemsHaveWholesalePrice
-    || !Number.isFinite(wholesaleCandidate) || wholesaleCandidate < 0
-    || !Number.isFinite(wholesaleMinimumAmount) || wholesaleMinimumAmount <= 0) return undefined
-  return Math.min(wholesaleCandidate / wholesaleMinimumAmount, 1) * 100
+  if (!pricing.wholesaleEnabled || pricing.lines.length === 0 || !pricing.allItemsHaveWholesalePrice || !pricing.totalsValid || !pricing.wholesaleCandidateValid) return undefined
+  const quantity = pricing.wholesaleQualificationType === 'QUANTITY'
+  if (quantity && (!pricing.allUnitTypesKnown || !pricing.wholesaleQuantityValid)) return undefined
+  const candidate = quantity ? pricing.wholesaleCandidateQuantity : pricing.wholesaleCandidateAmount
+  const minimum = quantity ? pricing.wholesaleMinimumQuantity : pricing.wholesaleMinimumAmount
+  if (minimum == null || !Number.isFinite(minimum) || minimum <= 0 || !Number.isFinite(candidate) || candidate < 0) return undefined
+  return Math.min(candidate / minimum, 1) * 100
 }

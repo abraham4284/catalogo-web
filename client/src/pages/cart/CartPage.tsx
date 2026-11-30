@@ -30,7 +30,7 @@ export function CartPage() {
               <CartSummary pricing={pricing} />
               {businessStatus === 'loading' && <p role="status" className="text-sm text-muted-foreground">Consultando condiciones mayoristas. Por ahora mostramos precios minoristas.</p>}
               {businessStatus === 'error' && <div className="space-y-2 text-sm"><p>No pudimos consultar las condiciones mayoristas. Podés continuar con precios minoristas.</p><button type="button" className="min-h-11 underline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => { void loadCatalogBusiness(true) }}>Reintentar condiciones mayoristas</button></div>}
-              {verification.status === 'success' && isCartReadyForInquiry(items) ? <WhatsAppCheckoutLink onCheckout={() => trackInitiateCheckout(analyticsItems)} items={checkoutItems} pricingType={pricing.effectivePricingType} /> : (
+              {verification.status === 'success' && pricing.totalsValid && isCartReadyForInquiry(items) ? <WhatsAppCheckoutLink onCheckout={() => trackInitiateCheckout(analyticsItems)} items={checkoutItems} pricingType={pricing.effectivePricingType} /> : (
                 <div className="space-y-3 rounded-xl border bg-muted/30 p-5">
                   <button type="button" disabled className="min-h-11 rounded-lg bg-primary px-5 py-3 text-primary-foreground opacity-50">Finalizar compra por WhatsApp</button>
                   <p role="status" aria-live="polite" className="text-sm">

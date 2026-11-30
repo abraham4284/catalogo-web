@@ -144,15 +144,15 @@ const wholesaleFaq = {
     },
     {
       question:
-        "¿Hay un monto mínimo de compra para acceder a precios mayoristas?",
+        "¿Cómo accedo a precios mayoristas?",
       answer:
-        "Sí. Las condiciones y mínimos pueden variar según la categoría. Consultanos por WhatsApp para conocer los requisitos mayoristas vigentes.",
+        "El acceso inicial al precio mayorista depende de la condición vigente: importe de compra o cantidad de unidades. El carrito te muestra automáticamente el requisito aplicable. Consultanos por WhatsApp si necesitás ayuda.",
       action: WHOLESALE_CONDITIONS_ACTION,
     },
     {
       question: "¿Cómo se calcula el mínimo mayorista?",
       answer:
-        "El progreso se calcula usando los precios mayoristas de los productos de tu carrito. Por eso el total minorista de tu compra puede ser mayor al importe que aparece en el progreso mayorista.",
+        "Si la condición es por importe, se suman los productos a su precio mayorista. Si es por cantidad, solo cuentan los productos vendidos por unidad; no cuentan los productos vendidos por peso, volumen o longitud. Podés combinar productos y todos deben tener precio mayorista.",
     },
     {
       question: "¿Qué pasa si no llego al mínimo?",
@@ -167,7 +167,8 @@ const wholesaleFaq = {
     {
       question: "¿Ya soy cliente mayorista?",
       answer:
-        "Si ya comprás como mayorista, escribinos por WhatsApp para consultar las condiciones aplicables a tu pedido.",
+        "Si ya sos cliente mayorista, escribinos por WhatsApp para identificar tu condición en Cajora y coordinar tu compra. El catálogo público no reconoce automáticamente tu condición de cliente.",
+      action: WHOLESALE_CONDITIONS_ACTION,
     },
   ],
 } as const satisfies FaqEntry;

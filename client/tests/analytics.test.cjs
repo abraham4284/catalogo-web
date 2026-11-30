@@ -10,7 +10,7 @@ test('retail product values and effective checkout totals stay separate',()=>{
  const r=runtime('1234567890','accepted'),{calculateCartPricing:calc}=r.load('features/cart/domain/pricing');
  const item={idProduct:1,name:'Uno',priceSale:40000,priceWholesale:25000,quantity:2};
  r.trackViewContent({idProduct:1,name:'Uno',price:item.priceSale},'/productos/uno');r.trackAddToCart({idProduct:1,name:'Uno',price:item.priceSale});
- for(const enabled of [false,true]){const p=calc([item],{wholesaleEnabled:enabled,wholesaleMinimumAmount:50000});r.trackInitiateCheckout(p.lines.map(({item,unitPrice})=>({idProduct:item.idProduct,quantity:item.quantity,price:unitPrice})))}
+ for(const enabled of [false,true]){const p=calc([item],{wholesaleEnabled:enabled,wholesaleQualificationType:'AMOUNT',wholesaleMinimumQuantity:null,wholesaleMinimumAmount:50000});r.trackInitiateCheckout(p.lines.map(({item,unitPrice})=>({idProduct:item.idProduct,quantity:item.quantity,price:unitPrice})))}
  assert.equal(r.window.fbq.queue.find(x=>x[1]==='ViewContent')[2].value,40000);
  assert.equal(r.window.fbq.queue.find(x=>x[1]==='AddToCart')[2].value,40000);
  assert.deepEqual(r.window.fbq.queue.filter(x=>x[1]==='InitiateCheckout').map(x=>x[2].value),[80000,50000]);
