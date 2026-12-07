@@ -1,5 +1,16 @@
 # Trabajo
 
+## HOTFIX — Combos permanente en navegación — 2026-12-07
+- [x] Comprobar dev limpio antes de editar; base 0e336b88b3504b4fad2c0d80eba1dd14a530916d.
+- [x] Diagnóstico: dos fuentes asíncronas escribían exists según totalRecords; cero ocultaba rutas válidas. No se determinó por qué una API real podría responder cero inesperadamente; sin atribución a infraestructura.
+- [x] Header, StorePanels y Footer renderizan storeNavigation directamente. Retirar combosVisible de StoreRoute/StoreLayout/props y escritura lateral de useBundles; eliminar bundle-existence.store sin referencias restantes en src.
+- [x] Mantener icono, ruta activa, teclado/prefetch, responsive y HomeBundles; contrato v2, precios, skeletons, carrito/WhatsApp/Pixel sin cambios.
+- [x] Sustituir prueba del store eliminado por regresión renderizada de enlace único en tres superficies, ruta activa y prefetch; focalizadas commercial-ux 9/9 y suite completa 226/226 PASS.
+- [x] npm run lint, npm run build y git diff --check PASS. Avisos existentes: chunk principal 504,33kB/gzip158,22kB (>500kB) y MockTimers experimental de Node en tests.
+- [x] Edge/build local con API simulada: 34 comprobaciones, 50 GET, cero errores JS y cero GET limit=1. En 375/1440 enlace durante carga y tras vacío/500/fallo de red abortado/parse inválido; timeout real de cliente 15s en1440. Retry, CUSTOM_PRICES+legacy con precios duales, Home vacía, navegación, recarga/atrás, foco/Escape y ausencia de overflow verificados.
+- [x] Evidencia local: C:/Users/Abrah/.codex/visualizations/2026/10/01/01a0f4d0-0ee0-7c52-8453-0a514659d862/hotfix-nav-smoke.cjs y hotfix-nav-report.json. Respuestas simuladas: no se afirma una reproducción del cero inesperado en Cajora real.
+- [ ] Propietario: revisar/promover manualmente dev → qa → master y verificar dispositivos físicos/hosting. Sin Git de escritura, dependencias, backend ni despliegue.
+
 ## F2.5 — Combos v2, precios duales y skeletons — 2026-12-07
 - [x] Negociar contractVersion=2 en lista/detalle y todos sus consumidores, preservar params/dedupe y aceptar cuatro modos, incluyendo CUSTOM_PRICES.
 - [x] Separar DTO de red y snapshots v6: históricos/mode:null y cantidades sobreviven, nuevos metadatos no se persisten.

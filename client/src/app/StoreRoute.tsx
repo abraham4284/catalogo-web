@@ -1,5 +1,4 @@
 import { initializeCartIntroduction } from './compositions/cart-add-feedback'
-import { observeBundleExistence, useBundleExistence } from '@/features/catalog/store/bundle-existence.store'
 import { useCartCatalogRevalidation } from './compositions/useCartCatalogRevalidation'
 import { loadCatalogBusiness } from '@/features/catalog'
 import { useStorefrontPricing } from './compositions/useStorefrontPricing'
@@ -19,8 +18,6 @@ import { isProductDetailPath, useProductEntryScroll } from './compositions/usePr
 
 export function StoreRoute() {
   const { pathname, key } = useLocation()
-  const combosVisible = useBundleExistence(state => state.exists)
-  useEffect(observeBundleExistence, [])
   const items = useCartStore(state => state.items)
   useCartCatalogRevalidation(items, pathname === '/carrito')
   useProductEntryScroll(pathname, key)
@@ -52,7 +49,7 @@ export function StoreRoute() {
       <RouteSeo />
       <AnalyticsConsent />
       <StoreLayout
-        combosVisible={combosVisible} cartCount={cartCount} cartTotal={cartTotal} cartOpen={panel === 'cart'} menuOpen={panel === 'menu'}
+        cartCount={cartCount} cartTotal={cartTotal} cartOpen={panel === 'cart'} menuOpen={panel === 'menu'}
         onOpenCart={openCart} onOpenMenu={openMenu}
         onPrefetchRoute={prefetchRoute}
         onCookiePreferences={useAnalyticsConsent.getState().openPreferences}

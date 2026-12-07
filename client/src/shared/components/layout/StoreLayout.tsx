@@ -4,7 +4,6 @@ import { StoreHeader } from './StoreHeader'
 import { AnnouncementBar } from './AnnouncementBar'
 
 type StoreLayoutProps = {
-  combosVisible: boolean
   cartCount: number
   cartTotal: number | null
   cartOpen: boolean
@@ -29,7 +28,7 @@ export function StoreLayout({ announcement, footerNote, onCookiePreferences, ...
           <Outlet />
         </div>
       </main>
-      <StoreFooter combosVisible={headerProps.combosVisible} onCookiePreferences={onCookiePreferences} note={footerNote} onPrefetchRoute={headerProps.onPrefetchRoute} />
+      <StoreFooter onCookiePreferences={onCookiePreferences} note={footerNote} onPrefetchRoute={headerProps.onPrefetchRoute} />
       {(pathname === '/' || pathname === '/productos') && <div aria-hidden="true" className="h-[calc(5.5rem+env(safe-area-inset-bottom))] shrink-0 bg-foreground" />}
     </div>
   )
