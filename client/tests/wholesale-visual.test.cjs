@@ -31,7 +31,7 @@ const { calculateCartPricing } = load('features/cart/domain/pricing')
 const { formatCurrency } = load('shared/utils/format-currency')
 const render = (component, props) => renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(component, props)))
 const base = { wholesaleQualificationType: 'AMOUNT', wholesaleCandidateAmount: 0, totalsValid: true, wholesaleCandidateValid: true, wholesaleQuantityValid: true, wholesaleEnabled: true, lines: [{}], allItemsHaveWholesalePrice: true, wholesaleCandidate: 0, wholesaleMinimumAmount: 50000 }
-const item = { idProduct: 1, slug: 'uno', name: 'Uno', priceSale: 90000, priceWholesale: 25000, quantity: 1, stockAvailable: 10, availabilityStatus: 'in_stock', imageUrl: null }
+const item = { kind: 'PRODUCT', unitType: 'UNIT', idProduct: 1, slug: 'uno', name: 'Uno', priceSale: 90000, priceWholesale: 25000, quantity: 1, stockAvailable: 10, availabilityStatus: 'in_stock', imageUrl: null }
 
 test('visual progress uses only wholesale candidate, caps at 100 and preserves decimals', () => {
   for (const [candidate, expected] of [[0,0],[1,0.002],[25000,50],[49999,99.998],[50000,100],[50001,100],[Number.MAX_VALUE,100]]) {
@@ -89,7 +89,7 @@ test('catalog notice omits the minimum and renders a CTA only with a configured 
 test('partial cart progress is accessible and compact variant omits the full explanatory paragraph', () => {
   const pricing=calculateCartPricing([item],policy)
   const full=render(CartPricingStatus,{pricing})
-  assert(render(CartSummary,{pricing}).includes('Compra minorista'))
+  assert(render(CartSummary,{pricing}).includes('Propuesta minorista'))
   assert(full.includes('role="progressbar"'))
   for (const attribute of ['aria-valuemin="0"','aria-valuemax="100"','aria-valuenow="50"','aria-label="Progreso hacia el precio mayorista"']) assert(full.includes(attribute))
   assert(full.includes('width:50%'))
@@ -98,12 +98,12 @@ test('partial cart progress is accessible and compact variant omits the full exp
   assert(compact.includes('width:50%'))
   assert(compact.includes('Calculado con precios mayoristas.'))
   assert(!compact.includes('El progreso se calcula usando'))
-  assert(full.includes('El progreso se calcula usando los precios mayoristas de los productos de tu carrito.'))
+  assert(full.includes('El progreso usa los precios maestros mayoristas de todos los productos físicos, incluidos los componentes de combos.'))
 })
 test('wholesale success caps bar at 100 and retains domain savings', () => {
   const pricing=calculateCartPricing([{...item,quantity:3}],policy)
   const html=render(CartPricingStatus,{pricing})
-  assert(render(CartSummary,{pricing}).includes('✓ Precio mayorista desbloqueado'))
+  assert(render(CartSummary,{pricing}).includes('Condición mayorista estimada'))
   assert(html.includes('width:100%'))
   assert(html.includes('aria-valuenow="100"'))
   assert(html.includes(`Ahorrás ${formatCurrency(pricing.wholesaleSavings)}`))
@@ -128,14 +128,14 @@ test('retail summary presents actual total before separated wholesale progress u
   assert.equal(pricing.effectiveSubtotal,8950)
   assert.equal(pricing.wholesaleCandidate,6370)
   assert.equal(pricing.wholesaleAmountRemaining,43630)
-  const total = html.indexOf(formatCurrency(8950))
-  const access = html.indexOf('Acceso mayorista')
+  const total = html.indexOf('Total de mercadería')
+  const access = html.indexOf('Progreso mayorista')
   const candidate = html.indexOf(formatCurrency(6370))
-  assert(total > html.indexOf('Total actual'))
+  assert(total >= 0); assert(html.includes(formatCurrency(8950)))
   assert(total < access && access < candidate)
   assert(html.includes(`${formatCurrency(6370)} / ${formatCurrency(50000)}`))
   assert(html.includes(`Te faltan ${formatCurrency(43630)}`))
-  assert(html.includes('El progreso se calcula usando los precios mayoristas de los productos de tu carrito.'))
+  assert(html.includes('Calculado con precios mayoristas.'))
   assert(html.includes('en valor mayorista'))
   assert.equal((html.match(/aria-live="polite"/g)||[]).length,1)
   assert(!/subtotal potencial|candidato mayorista|wholesaleCandidate|precio teórico/.test(html))
@@ -143,7 +143,7 @@ test('retail summary presents actual total before separated wholesale progress u
 test('wholesale summary prioritizes unlocked benefit, total and savings before the full bar', () => {
   const pricing = calculateCartPricing([{...item,quantity:3}],policy)
   const html = render(CartSummary,{pricing})
-  const unlocked=html.indexOf('✓ Precio mayorista desbloqueado'),total=html.indexOf('Total mayorista'),savings=html.indexOf('Ahorrás'),bar=html.indexOf('role="progressbar"')
+  const unlocked=html.indexOf('Condición mayorista estimada'),total=html.indexOf('Total de mercadería'),savings=html.indexOf('Ahorrás'),bar=html.indexOf('role="progressbar"')
   assert(unlocked>=0 && unlocked<total && total<savings && savings<bar)
   assert(html.includes(formatCurrency(pricing.effectiveSubtotal)))
   assert(html.includes(formatCurrency(pricing.wholesaleSavings)))
@@ -155,7 +155,7 @@ test('wholesale summary prioritizes unlocked benefit, total and savings before t
 test('missing wholesale and disabled summaries retain actual retail total without misleading progress', () => {
   for (const pricing of [calculateCartPricing([{...item,priceWholesale:null}],policy),calculateCartPricing([item],{...policy,wholesaleEnabled:false})]) {
     const html=render(CartSummary,{pricing})
-    assert(html.includes('Total actual'))
+    assert(html.includes('Total de mercadería'))
     assert(html.includes(formatCurrency(pricing.effectiveSubtotal)))
     assert(!html.includes('progressbar'))
     assert(!html.includes('Acceso mayorista'))
@@ -163,7 +163,7 @@ test('missing wholesale and disabled summaries retain actual retail total withou
     assert(!html.includes('Calculado con precios mayoristas'))
   }
   const html=render(CartSummary,{pricing:calculateCartPricing([{...item,priceWholesale:null}],policy)})
-  assert(html.indexOf('Total actual')<html.indexOf('solo tienen precio minorista'))
+  assert(html.indexOf('Total de mercadería')<html.indexOf('solo tienen precio minorista'))
 })
 test('Side Cart presents actual total before compact progress and retains wholesale success', () => {
   previewItems=clarityItems
@@ -177,7 +177,7 @@ test('Side Cart presents actual total before compact progress and retains wholes
   assert.equal((html.match(/aria-live="polite"/g)||[]).length,1)
   previewItems=[{...item,quantity:3}]
   const wholesale=renderToStaticMarkup(React.createElement(MemoryRouter,null,React.createElement(CartPreview,{pricing:calculateCartPricing(previewItems,policy),onNavigate:()=>{}})))
-  assert(wholesale.indexOf('✓ Precio mayorista desbloqueado')<wholesale.indexOf('Total mayorista'))
+  assert(wholesale.indexOf('Condición mayorista estimada')<wholesale.indexOf('Total mayorista'))
   assert(wholesale.indexOf('Total mayorista')<wholesale.indexOf('Ahorrás'))
   assert(wholesale.includes('aria-valuenow="100"'))
 })

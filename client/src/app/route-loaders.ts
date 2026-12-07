@@ -6,6 +6,8 @@ export const loadCatalogPage = createRecoverablePageLoader(
   () => import('@/pages/catalog/CatalogPage'),
   () => import('@/pages/catalog/CatalogPage?navigation-retry'),
 )
+export const loadCombosPage = () => import('@/pages/combos/CombosPage')
+export const loadBundleDetailPage = () => import('@/pages/combos/BundleDetailPage')
 export const loadProductDetailPage = () => import('@/pages/product/ProductDetailPage')
 export const loadContactPage = createRecoverablePageLoader(
   () => import('@/pages/contact/ContactPage'),

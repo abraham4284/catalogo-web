@@ -1,3 +1,6 @@
+import { initializeCartIntroduction } from './compositions/cart-add-feedback'
+import { observeBundleExistence, useBundleExistence } from '@/features/catalog/store/bundle-existence.store'
+import { useCartCatalogRevalidation } from './compositions/useCartCatalogRevalidation'
 import { loadCatalogBusiness } from '@/features/catalog'
 import { useStorefrontPricing } from './compositions/useStorefrontPricing'
 import { AnalyticsConsent, useAnalyticsConsent } from '@/features/analytics'
@@ -16,8 +19,13 @@ import { isProductDetailPath, useProductEntryScroll } from './compositions/usePr
 
 export function StoreRoute() {
   const { pathname, key } = useLocation()
+  const combosVisible = useBundleExistence(state => state.exists)
+  useEffect(observeBundleExistence, [])
+  const items = useCartStore(state => state.items)
+  useCartCatalogRevalidation(items, pathname === '/carrito')
   useProductEntryScroll(pathname, key)
   useEffect(() => {
+    initializeCartIntroduction(useCartStore.getState().items.length === 0)
     const synchronizeCart = (event: StorageEvent) => {
       if ((event.key === 'catalogo-web-cart' || event.key === null)
         && !hasSamePersistedCart(event.newValue, useCartStore.getState().items)) void useCartStore.persist.rehydrate()
@@ -44,7 +52,7 @@ export function StoreRoute() {
       <RouteSeo />
       <AnalyticsConsent />
       <StoreLayout
-        cartCount={cartCount} cartTotal={cartTotal} cartOpen={panel === 'cart'} menuOpen={panel === 'menu'}
+        combosVisible={combosVisible} cartCount={cartCount} cartTotal={cartTotal} cartOpen={panel === 'cart'} menuOpen={panel === 'menu'}
         onOpenCart={openCart} onOpenMenu={openMenu}
         onPrefetchRoute={prefetchRoute}
         onCookiePreferences={useAnalyticsConsent.getState().openPreferences}

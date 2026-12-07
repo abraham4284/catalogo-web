@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { requestInFlight } from '@/shared/api/inflight'
+import { receiveCommercialData } from '@/shared/commercial/commercial-clock'
+import { bundleDetailSchema, bundlesQuerySchema, bundlesResponseSchema, bundleSlugSchema } from '../schemas/bundle.schemas'
 import { getCatalogHttp } from '@/shared/api/catalog-http'
 import {
   catalogBusinessSchema,
@@ -18,11 +21,12 @@ import type {
 } from '../types/catalog.types'
 import { CatalogError, normalizeCatalogError, parseCatalogBackendError } from './catalog.error'
 
-async function requestCatalog<T>(
+async function performCatalogRequest<T>(
   path: string,
   schema: z.ZodType<T>,
   params?: CatalogProductsQuery,
   signal?: AbortSignal,
+  optionalMessage = false,
 ): Promise<T> {
   try {
     const http = getConfiguredCatalogHttp()
@@ -30,17 +34,22 @@ async function requestCatalog<T>(
     const backendError = parseCatalogBackendError(response.data, response.status)
     if (backendError) throw backendError
 
-    const result = catalogSuccessEnvelopeSchema(schema).safeParse(response.data)
+    const envelope = optionalMessage ? z.object({ status: z.literal(true), message: z.string().optional(), data: schema }) : catalogSuccessEnvelopeSchema(schema)
+    const result = envelope.safeParse(response.data)
     if (!result.success) {
       throw new CatalogError('INVALID_RESPONSE', 'La respuesta del catálogo no es válida.', {
         statusCode: response.status,
       })
     }
 
-    return result.data.data
+    return receiveCommercialData(result.data.data)
   } catch (error: unknown) {
     throw normalizeCatalogError(error)
   }
+}
+
+function requestCatalog<T>(path: string, schema: z.ZodType<T>, params?: CatalogProductsQuery, signal?: AbortSignal, optionalMessage = false): Promise<T> {
+  return requestInFlight(JSON.stringify([path, params, optionalMessage]), sharedSignal => performCatalogRequest(path, schema, params, sharedSignal, optionalMessage), signal).catch((error: unknown) => { throw normalizeCatalogError(error) })
 }
 
 function getConfiguredCatalogHttp() {
@@ -78,4 +87,16 @@ export async function getCatalogProductBySlug(slug: string, signal?: AbortSignal
   } catch (error: unknown) {
     throw normalizeCatalogError(error)
   }
+}
+
+export async function getCatalogBundles(query: { page?: number; limit?: number; search?: string } = {}, signal?: AbortSignal) {
+  try {
+    const params = bundlesQuerySchema.parse(query)
+    return await requestCatalog('/catalog/bundles', bundlesResponseSchema, params, signal, true)
+  } catch (error: unknown) { throw normalizeCatalogError(error) }
+}
+export async function getCatalogBundle(slug: string, signal?: AbortSignal) {
+  try {
+    return await requestCatalog(`/catalog/bundles/${bundleSlugSchema.parse(slug)}`, bundleDetailSchema, undefined, signal, true)
+  } catch (error: unknown) { throw normalizeCatalogError(error) }
 }

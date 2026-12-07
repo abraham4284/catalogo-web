@@ -1,3 +1,4 @@
+import { ProductPromotionBadge } from './ProductPromotionBadge'
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import type { CatalogProductListItem } from '../types/catalog.types'
@@ -9,12 +10,12 @@ export function ProductCard({ product, actions }: { product: CatalogProductListI
   return (
     <article className="flex h-full min-w-0 flex-col bg-card">
       <Link to={`/productos/${product.slug}`} aria-label={`Ver ${product.name}`} className="flex min-w-0 flex-1 flex-col gap-3 p-1 sm:gap-5 focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2">
-        <ProductCardImage imageUrl={product.imageUrl} secondaryImageUrl={product.secondaryImageUrl} name={product.name} availabilityStatus={product.availabilityStatus} stockAvailable={product.stockAvailable} />
+        <div className="relative"><ProductCardImage imageUrl={product.imageUrl} secondaryImageUrl={product.secondaryImageUrl} name={product.name} availabilityStatus={product.availabilityStatus} stockAvailable={product.stockAvailable} /><ProductPromotionBadge product={product} /></div>
         <div className="flex flex-1 flex-col gap-2 break-words sm:gap-3">
           <p className="line-clamp-1 min-h-4 text-xs text-muted-foreground">{product.category.name}</p>
           <h3 className="line-clamp-2 min-h-11 text-sm font-semibold sm:text-base leading-snug">{product.name}</h3>
           <div className="mt-auto space-y-2 sm:space-y-3">
-            <ProductPrices priceSale={product.priceSale} priceWholesale={product.priceWholesale} />
+            <ProductPrices priceSale={product.priceSale} priceWholesale={product.priceWholesale} commercial={product} />
             <div className="flex min-h-7 min-w-0 items-start [&>span]:max-w-full [&>span]:flex-wrap [&>span]:[overflow-wrap:anywhere]">
               {product.availabilityStatus !== 'out_of_stock' && <ProductAvailabilityBadge status={product.availabilityStatus} />}
             </div>

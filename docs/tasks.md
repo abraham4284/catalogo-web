@@ -483,3 +483,61 @@ Implementado en dev por confirmación del usuario; qa es su referencia de revisi
 - [x] Preparar docs/wholesale-f3-release-gate-validation.md y docs/wholesale-f3-qa-to-master-pr.md; identificar Railway, plan postdeploy y límites de rollback v5→v4.
 - [ ] Propietario: promover documentación dev → qa, revisar diff/conflictos del PR real y confirmar revisión recuperable en Railway antes de publicar. Sin rollback disponible, mantener NO-GO operativo.
 - [ ] Propietario: promoción qa → master/despliegue manual y smoke inmediato con API configurada y Android/Chrome/iOS/Safari. Codex no publicó ni envió mensajes.
+
+## F3-A — Combos, promociones y descubrimiento — 2026-12-07
+- [x] Contrastar contrato público de Cajora y GET locales reales con schemas; negocio/productos/combos y detalles HTTP 200 con no-store.
+- [x] Incorporar promociones por tier con fail-closed, precio maestro separado, tachado únicamente de oferta vigente del mismo tier y consulta comercial sin agregar al carrito con otro importe.
+- [x] Implementar /combos y /combos/:slug, búsqueda/paginación URL, errores/retry/404, composición, condiciones, ahorro backend, capacidad estimada y agotados visibles.
+- [x] Añadir sección independiente Home limitada a cuatro combos, navegación compartida, rutas lazy, canonical/OG y sitemap; conservar orden 8+categorías+4 y productos sin oferta.
+- [x] Reloj compartido asOf+monotónico, countdown accesible, retiro al vencer, revalidación con dedupe/cancelación, foco/visibilidad y cleanup; eliminar reutilización de snapshots comerciales de merchandising.
+- [x] Conservar dominio/persistencia v5, AMOUNT/QUANTITY, encargos 30/70 y medición; solo aviso de transición en CartPage. Sin nuevas dependencias ni datos/hosting/backend modificados.
+- [x] 11 pruebas nuevas focalizadas y suite 173/173; lint/build correctos. Smoke fixtures 320/375/390/768/1440 y API/UI real local 375/1440; expiración producto/combo con 503 y retry comprobada.
+- [ ] Verificar Cloudflare/headers y fallback SPA productivos, Android/iOS/Safari físicos y red móvil al promover manualmente; no acreditados por pruebas locales.
+- [x] F3-B: carrito PRODUCT/BUNDLE, migración, promociones, Decimal.js y WhatsApp unificado completados en la sección F3-B; se mantiene fuera del alcance histórico F3-A.
+- [x] Evidencias, PASS/PENDIENTE y límites en docs/vitruno-f3a-combos-promociones-validation.md. Sin commits, PR ni promoción automática.
+
+
+## F3-B — Carrito mixto, precios efectivos y WhatsApp unificado — 2026-12-07
+- [x] Cart v6 PRODUCT/BUNDLE con namespace kind:ID, migración v3/v4/v5, recuperación parcial de referencias y confianza comercial solo en memoria.
+- [x] Motor Decimal precision60/ROUND_HALF_UP; demanda física agregada, AMOUNT por maestros wholesale y QUANTITY solo UNIT, sin doble descuento/cobro de componentes.
+- [x] AUTO_WHOLESALE provisional, null sin cero inventado y bloqueo de propuestas parciales, disponibilidad insuficiente o datos no verificables.
+- [x] Revalidación global y antes de WhatsApp con GET públicos, componentes distintos seleccionados, pool acotado/dedupe, cancelación y rechazo de respuestas obsoletas.
+- [x] Vigencia/foco/visibilidad, cambios con revisión explícita, dos pestañas sin eco, cantidades sin requests por pulsación y header/SideCart/CartPage consistentes.
+- [x] Agregar productos ofertados y combos utilizables; retirar transición F3-A. WhatsApp unificado con popup/fallback seguro, composición informativa y condición estimada.
+- [x] Consentimiento/Pixel preservados: AddToCart real, Contact y namespace bundle, InitiateCheckout solo al abrir consulta verificada, sin Purchase.
+- [x] 193/193 pruebas completas, 39/39 focalizadas, lint/build y diff check correctos. Smoke cinco anchos/dos pestañas con fixtures; API/UI local real375/1440, candidato83500 y total82755.
+- [x] Documentar decisiones, rollback v5/v6 y evidencia en docs/vitruno-f3b-carrito-mixto-validation.md; sin PR remoto ni Git de escritura.
+- [ ] Propietario: revisar/promover manualmente dev → qa, smoke en configuración autorizada, dispositivos físicos y hosting/Cloudflare antes de master.
+- [ ] Triar/mitigar los 27 hallazgos npm existentes, incluido critical cross-spawn; ninguno corresponde a la nueva decimal.js. Sin audit fix en esta fase.
+
+
+## Corrección integral de UX comercial posterior a F3-B — 2026-12-07
+- [x] Cards de combos compactas, CTA interno, conteo de artículos, dos columnas móviles y condición única; componentes completos solo en detalle/carrito.
+- [x] Badge real por tier y countdown destacado compartido; sin descuentos inventados ni urgencia falsa. Navegación Combos global según existencia pública compartida.
+- [x] WhatsApp breve sin composición/jerga; pago opcional y entrega obligatoria sin defaults, costo ficticio ni persistencia de preferencias.
+- [x] Verificar antes de habilitar; enlace directo sin about:blank ni GET en click, guarda síncrona, ventana efímera de 60s y cantidades agrupadas en 300ms.
+- [x] Foco/visibilidad coalescidos y refresco sin desmontar grilla, error/retry y 404; conservar stock, revisiones y sincronización entre pestañas.
+- [x] 202/202 tests, lint/build/diff check; Edge en seis anchos y Cajora local real. Informe único docs/vitruno-ajustes-ux-comercial-post-f3b-validation.md.
+- [ ] Revisión/promoción manual dev → qa; WhatsApp nativo, Android/iOS/Safari físicos y hosting antes de master. Sin Git de escritura, PR ni deploy realizados.
+
+- [x] Refinamiento visual de oferta limitada según referencia del propietario: bloque horizontal compacto con dígitos blancos sobre violeta, separadores y descuento sólido junto al precio y en galería; 202 tests/lint/build y seis anchos con Cajora local real, sin cambios comerciales.
+
+
+## Checkout entrega/pago y acción Comprar — 2026-12-07
+- [x] Una pantalla: selección editable, entrega/pago en radio-cards y Tu pedido; dos columnas desktop, resumen final en móvil y sin wizard/datos personales.
+- [x] Ubicación centralizada/enlace Maps seguro al retirar; envío a coordinar sin costo inventado; pago opcional limpiable y entrega obligatoria sin defaults.
+- [x] Resumen primeras tres líneas + desplegable, miniaturas/fallback, unidades comerciales y total completo desde pricing; alertas/revisión y WhatsApp directo conservados.
+- [x] Comprar PRODUCT/BUNDLE con demostración única desktop por pestaña y éxito real; móvil/tablet y compras siguientes solo toast. Sesiones persistidas y vaciar/reagregar no habilitan otra demostración.
+- [x] 211/211 tests, 57/57 focalizados, lint/build/diff check PASS; build con aviso >500kB. Edge en 18 combinaciones (1/3/20 líneas y seis anchos), foco/Escape/Maps, Pixel simulado y Cajora local real.
+- [x] Informe único docs/vitruno-checkout-entrega-pago-comprar-validation.md y texto de PR dev → qa; sin Git de escritura, backend, env ni dependencias modificados.
+- [ ] Revisión/promoción manual dev → qa, dispositivos físicos y hosting/Cloudflare antes de master; límites transaccionales de API pública conservados.
+
+
+## Corrección integral de checkout, indicaciones y resumen desplazable — 2026-12-07
+- [x] Eliminar Tu selección y edición directa de /carrito; un CTA exacto a izquierda, resumen único a derecha y orden móvil entrega/pago/nota/resumen/CTA.
+- [x] Lista completa de solo lectura con scroll propio, barra visualmente oculta, pista/tabIndex según overflow, totales fuera y sticky solo cuando cabe.
+- [x] Editar carrito abre sidebar existente con trigger real; sincronización de cantidades, eliminación, total/tier, revisión y vacío sin perder guardas.
+- [x] Indicaciones opcionales locales max300, saneado/trim/saltos/emoji y WhatsApp sin doble encoding; typing/opciones sin GET, reset al vaciar.
+- [x] 218/218 tests, lint/build/diff check PASS; 24 casos responsive, scroll teclado/rueda/touch simulado/zoom CSS200%, dos pestañas, stock/precio/vencimiento y API/UI real local. Aviso >500kB conservado.
+- [x] Informe único docs/vitruno-checkout-visual-fiel-usaimport-validation.md y texto de PR manual dev → qa. Video no accesible: aplicada especificación textual completa.
+- [ ] Revisión/promoción manual qa, dispositivos físicos, zoom nativo y hosting antes de master. Sin Git de escritura, dependencias, backend ni despliegue.

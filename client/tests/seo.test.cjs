@@ -83,7 +83,7 @@ test('safe JSON-LD serialization cannot terminate a script or emit arbitrary mar
 
 test('public routes have unique metadata; loading/error drop prior Product data', () => {
   const { routeSeo, getNotFoundSeo } = load('content/seo-content')
-  assert.equal(new Set(Object.values(routeSeo).map(x => x.title)).size, 6)
+  assert.equal(new Set(Object.values(routeSeo).map(x => x.title)).size, 7)
   assert.equal(routeSeo.cart.robots, 'noindex,follow')
   assert.equal(getNotFoundSeo('/404').robots, 'noindex,follow')
   assert.equal(productSeo.getPendingProductSeo('/productos/new').title, 'Producto | VITRUNO')
@@ -94,7 +94,7 @@ test('public routes have unique metadata; loading/error drop prior Product data'
 test('sitemap and robots contain only the approved public canonical routes', () => {
   const sitemap = fs.readFileSync(path.resolve(__dirname, '../public/sitemap.xml'), 'utf8')
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])
-  assert.deepEqual(urls, ['https://vitruno.com.ar/', 'https://vitruno.com.ar/productos', 'https://vitruno.com.ar/como-comprar', 'https://vitruno.com.ar/preguntas-frecuentes', 'https://vitruno.com.ar/contacto'])
+  assert.deepEqual(urls, ['https://vitruno.com.ar/', 'https://vitruno.com.ar/productos', 'https://vitruno.com.ar/combos', 'https://vitruno.com.ar/como-comprar', 'https://vitruno.com.ar/preguntas-frecuentes', 'https://vitruno.com.ar/contacto'])
   assert(!/lastmod|localhost|onrender|carrito|\?/.test(sitemap.replace(/^<\?xml.*?\?>\s*/, '')))
   const robots = fs.readFileSync(path.resolve(__dirname, '../public/robots.txt'), 'utf8')
   assert(robots.includes('Allow: /'))

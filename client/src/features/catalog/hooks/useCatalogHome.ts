@@ -1,6 +1,7 @@
-import { getFeaturedHeroProduct, rememberCatalogProducts } from '../api/merchandising-cache'
+import { useCommercialRefresh } from '@/shared/commercial/useCommercial'
+import { getFeaturedHeroProduct } from '../api/merchandising-cache'
 import { FEATURED_HERO_PRODUCT_SLUG, selectHeroProduct } from '../utils/merchandising'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { getCatalogCategories, getCatalogProducts } from '../api/catalog.api'
 import type { CatalogCategory, CatalogProductsResponse } from '../types/catalog.types'
 import type { CatalogRequestState } from '../types/catalog-request.types'
@@ -25,7 +26,6 @@ export function useCatalogHome(): CatalogRequestState<CatalogHomeData> & { retry
       getCatalogProducts({ page: 1, limit: 12 }, signal),
     ]).then(([categories, products]) => {
       if (signal.aborted) return
-      rememberCatalogProducts(products.items)
       const hasHero = products.items.length === 0 || products.items.some((item) => item.slug === FEATURED_HERO_PRODUCT_SLUG)
       setState({ status: 'success', data: { categories, products, heroProduct: selectHeroProduct(products.items), heroLoading: !hasHero } })
       if (!hasHero) {
@@ -42,5 +42,7 @@ export function useCatalogHome(): CatalogRequestState<CatalogHomeData> & { retry
     return () => controller.abort()
   }, [attempt])
 
-  return { ...state, retry: () => { setState({ status: 'loading' }); setAttempt((n) => n + 1) } }
+  const retry = useCallback(() => { setState({ status: 'loading' }); setAttempt(n => n + 1) }, [])
+  useCommercialRefresh(state.status === 'success' ? state.data : undefined, retry)
+  return { ...state, retry }
 }

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { storeNavigation } from './store-navigation'
 import { BrandLogo } from '@/shared/components/brand/BrandLogo'
 
-export function StoreFooter({ note, onPrefetchRoute, onCookiePreferences }: { note: string; onCookiePreferences: () => void; onPrefetchRoute: (href: string) => void }) {
+export function StoreFooter({ note, onPrefetchRoute, onCookiePreferences, combosVisible = true }: { combosVisible?: boolean; note: string; onCookiePreferences: () => void; onPrefetchRoute: (href: string) => void }) {
   return (
     <footer className="bg-foreground text-background [--ring:var(--background)]">
       <StoreLocationMap />
@@ -14,7 +14,7 @@ export function StoreFooter({ note, onPrefetchRoute, onCookiePreferences }: { no
         </div>
         <nav aria-label="Navegación del pie" className="min-w-0">
           <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 sm:justify-start sm:gap-x-6">
-            {storeNavigation.map(({ href, label }) => (
+            {storeNavigation.filter(link => combosVisible || link.href !== '/combos').map(({ href, label }) => (
               <li key={href}><Link to={href} onPointerEnter={() => onPrefetchRoute(href)} onFocus={() => onPrefetchRoute(href)} className="inline-flex min-h-11 items-center py-2 hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4">{label}</Link></li>
             ))}
             <li><Link to="/carrito" className="inline-flex min-h-11 items-center hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4">Carrito</Link></li>

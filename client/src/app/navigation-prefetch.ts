@@ -1,7 +1,8 @@
-import { loadCatalogPage, loadContactPage, loadFaqPage, loadHowToBuyPage } from './route-loaders'
+import { loadCombosPage, loadCatalogPage, loadContactPage, loadFaqPage, loadHowToBuyPage } from './route-loaders'
 
 const navigationLoaders = new Map<string, () => Promise<unknown>>([
   ['/productos', loadCatalogPage],
+  ['/combos', loadCombosPage],
   ['/contacto', loadContactPage],
   ['/como-comprar', loadHowToBuyPage],
   ['/preguntas-frecuentes', loadFaqPage],

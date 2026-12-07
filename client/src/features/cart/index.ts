@@ -11,3 +11,6 @@ export { calculateCartPricing } from './domain/pricing'
 export type { CartPricing } from './domain/pricing'
 
 export { hasSamePersistedCart } from './store/cart.storage'
+
+export { cartLineKey } from './domain/cart-identity'
+export type { ProductCartSnapshot } from './types/cart.types'
