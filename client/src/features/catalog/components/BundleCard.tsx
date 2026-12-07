@@ -1,3 +1,4 @@
+import { getBundleCommercialSavings } from '../utils/bundle-commercial-savings'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ProductImage } from '@/shared/components/media/ProductImage'
@@ -16,13 +17,14 @@ export function BundlePrices({ bundle, detail = false }: { bundle: Bundle; detai
     { key: 'wholesale' as const, label: 'Precio mayorista', visible: policy?.wholesaleEnabled === true },
     { key: 'retail' as const, label: 'Precio minorista', visible: true },
   ].filter(tier => tier.visible && bundle.prices[tier.key].eligible && bundle.prices[tier.key].effectivePrice !== null)
+  const savings = getBundleCommercialSavings(bundle, policy?.wholesaleEnabled === true)
   return <div className="space-y-2">
     <dl className="space-y-2">{tiers.map((tier, i) => {
       const value = bundle.prices[tier.key]
       return <div key={tier.key}><dt className="text-xs text-muted-foreground">{tier.label}</dt><dd className={i === 0 ? 'text-lg font-semibold tracking-tight sm:text-2xl' : 'text-sm'}>{formatCurrency(value.effectivePrice!)}</dd>
-        {detail && value.savings !== null && value.savings > 0 && <dd className="text-xs text-primary">Ahorrás {formatCurrency(value.savings)}</dd>}
       </div>
     })}</dl>
+    {savings && <div className="space-y-1"><span className="inline-flex rounded-full bg-accent px-3 py-1 text-xs font-extrabold text-primary">AHORRÁ {savings.percentage}%</span>{detail && <p className="text-sm text-primary">Ahorrás {formatCurrency(savings.amount)} comprando por mayor</p>}</div>}
     {(!bundle.prices.retail.eligible || tiers.some(t => t.key === 'wholesale')) && <p className="text-xs text-muted-foreground">{!bundle.prices.retail.eligible ? 'Solo mayoristas' : 'Precio mayorista sujeto a condición'}</p>}
     {tiers.length === 0 && <p className="text-sm">Consultá las condiciones de este combo.</p>}
     {detail && bundle.prices.wholesale.warnings?.includes('AUTO_RETAIL_ABOVE_WHOLESALE') && <p className="text-xs">El combo puede superar el precio mayorista de sus productos por separado.</p>}
