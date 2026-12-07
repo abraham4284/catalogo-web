@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ProductImage } from '@/shared/components/media/ProductImage'
 import { bundleIsCurrent } from '../utils/bundle-validity'
@@ -33,7 +34,7 @@ export function BundleImage({ bundle, eager = false }: { bundle: Bundle; eager?:
     <ProductImage src={bundle.imageUrl} alt={`Combo ${bundle.name}`} loading={eager ? 'eager' : 'lazy'} fallbackLabel="Combo sin imagen" />
   </div>
 }
-export function BundleCard({ bundle }: { bundle: Bundle }) {
+export function BundleCard({ bundle, actions }: { bundle: Bundle; actions?: ReactNode }) {
   return <article className="h-full min-w-0 bg-card p-1">
     <Link to={`/combos/${bundle.slug}`} className="flex h-full min-w-0 flex-col gap-3 break-words focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4">
       <BundleImage bundle={bundle} />
@@ -41,8 +42,9 @@ export function BundleCard({ bundle }: { bundle: Bundle }) {
       <p className="line-clamp-2 text-xs text-muted-foreground">{bundle.components.map(c => `${c.quantity} × ${c.name}`).join(' · ')}</p>
       <div className="mt-auto space-y-3"><p className="text-xs font-medium">{bundle.stockAvailable === 0 ? 'Agotado' : 'Disponibilidad estimada · a confirmar'}</p><BundlePrices bundle={bundle} /><span className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">Ver combo →</span></div>
     </Link>
+    {actions && <div className="pt-4">{actions}</div>}
   </article>
 }
-export function BundleGrid({ items }: { items: Bundle[] }) {
-  return <ul className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-8 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">{items.map(bundle => <li key={bundle.idBundle} className="min-w-0"><BundleCard bundle={bundle} /></li>)}</ul>
+export function BundleGrid({ items, renderActions }: { items: Bundle[]; renderActions?: (bundle: Bundle) => ReactNode }) {
+  return <ul className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-8 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">{items.map(bundle => <li key={bundle.idBundle} className="min-w-0"><BundleCard bundle={bundle} actions={renderActions?.(bundle)} /></li>)}</ul>
 }

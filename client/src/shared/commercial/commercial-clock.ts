@@ -1,6 +1,11 @@
 import type { CommercialSnapshot, Promotion } from './commercial.schemas'
 
 const receipts = new WeakMap<object, number>()
+export function copyCommercialReceipt<T extends object>(source: object | undefined, target: T): T {
+  const received = source && receipts.get(source)
+  if (received !== undefined) receiveCommercialData(target, received)
+  return target
+}
 export function receiveCommercialData<T>(value: T, received = performance.now()): T {
   if (value && typeof value === 'object') {
     receipts.set(value, received)

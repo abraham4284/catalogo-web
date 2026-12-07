@@ -1,3 +1,4 @@
+import { useCartCatalogRevalidation } from './compositions/useCartCatalogRevalidation'
 import { loadCatalogBusiness } from '@/features/catalog'
 import { useStorefrontPricing } from './compositions/useStorefrontPricing'
 import { AnalyticsConsent, useAnalyticsConsent } from '@/features/analytics'
@@ -16,6 +17,8 @@ import { isProductDetailPath, useProductEntryScroll } from './compositions/usePr
 
 export function StoreRoute() {
   const { pathname, key } = useLocation()
+  const items = useCartStore(state => state.items)
+  useCartCatalogRevalidation(items)
   useProductEntryScroll(pathname, key)
   useEffect(() => {
     const synchronizeCart = (event: StorageEvent) => {
