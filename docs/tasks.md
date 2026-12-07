@@ -531,3 +531,13 @@ Implementado en dev por confirmación del usuario; qa es su referencia de revisi
 - [x] 211/211 tests, 57/57 focalizados, lint/build/diff check PASS; build con aviso >500kB. Edge en 18 combinaciones (1/3/20 líneas y seis anchos), foco/Escape/Maps, Pixel simulado y Cajora local real.
 - [x] Informe único docs/vitruno-checkout-entrega-pago-comprar-validation.md y texto de PR dev → qa; sin Git de escritura, backend, env ni dependencias modificados.
 - [ ] Revisión/promoción manual dev → qa, dispositivos físicos y hosting/Cloudflare antes de master; límites transaccionales de API pública conservados.
+
+
+## Corrección integral de checkout, indicaciones y resumen desplazable — 2026-12-07
+- [x] Eliminar Tu selección y edición directa de /carrito; un CTA exacto a izquierda, resumen único a derecha y orden móvil entrega/pago/nota/resumen/CTA.
+- [x] Lista completa de solo lectura con scroll propio, barra visualmente oculta, pista/tabIndex según overflow, totales fuera y sticky solo cuando cabe.
+- [x] Editar carrito abre sidebar existente con trigger real; sincronización de cantidades, eliminación, total/tier, revisión y vacío sin perder guardas.
+- [x] Indicaciones opcionales locales max300, saneado/trim/saltos/emoji y WhatsApp sin doble encoding; typing/opciones sin GET, reset al vaciar.
+- [x] 218/218 tests, lint/build/diff check PASS; 24 casos responsive, scroll teclado/rueda/touch simulado/zoom CSS200%, dos pestañas, stock/precio/vencimiento y API/UI real local. Aviso >500kB conservado.
+- [x] Informe único docs/vitruno-checkout-visual-fiel-usaimport-validation.md y texto de PR manual dev → qa. Video no accesible: aplicada especificación textual completa.
+- [ ] Revisión/promoción manual qa, dispositivos físicos, zoom nativo y hosting antes de master. Sin Git de escritura, dependencias, backend ni despliegue.

@@ -48,14 +48,14 @@ test('Comprar confirms PRODUCT and BUNDLE success once, suppressing only the dem
 test('invalid addition, unavailable item and stock ceiling produce no positive feedback or AddToCart callback',()=>{
  for(const mode of ['invalid','out','ceiling']){const h=addHarness();try{let input=h.r.mapper.toCartSnapshot(h.r.product());if(mode==='invalid')input={...input,priceSale:-1};if(mode==='out')input={...input,availabilityStatus:'out_of_stock',stockAvailable:0};if(mode==='ceiling'){input={...input,stockAvailable:1};h.store.getState().addItem(input)}const before=h.store.getState().items.length,button=h.draw(input);button.props.onClick({currentTarget:{isConnected:true}});assert.equal(h.store.getState().items.length,before);assert.deepEqual(h.counts,{toasts:0,events:0,callbacks:0})}finally{h.close()}}
 })
-test('summary initial three lines and expandable remainder use the full effective total and commercial unit count',()=>{
+test('read-only summary renders all lines in one scroll region with full total and commercial unit count',()=>{
  const r=runtime();try{
   const products=Array.from({length:19},(_,i)=>r.product(i+1)),items=products.map(p=>({...r.mapper.toCartSnapshot(p),quantity:1}));items.push({...r.mapper.toBundleCartSnapshot(r.bundle()),quantity:2})
   const pricing=r.pricing(items,r.policy,{products:Object.fromEntries(products.map(p=>[p.idProduct,r.mapper.toCartSnapshot(p)])),verified:true})
   assert.equal(pricing.effectiveSubtotal,240)
   const Summary=r.load('features/cart/components/CartSummary').CartSummary
   const markup=delivery=>render(React.createElement(MemoryRouter,null,React.createElement(Summary,{pricing,delivery},React.createElement('p',null,'Advertencia de prueba'))))
-  const html=markup('Envío a domicilio');assert(html.includes('21 unidades comerciales'));assert(html.includes('Ver los demás artículos (17)'));assert.equal((html.split('<details')[0].match(/<li /g)||[]).length,3);assert(html.includes('240,00'));assert(html.includes('A coordinar'));assert(!html.includes('Gratis'));assert(html.indexOf('Advertencia de prueba')>html.indexOf('</details>'))
+  const html=markup('Envío a domicilio');assert(html.includes('21 unidades comerciales'));assert(!html.includes('Ver los demás'));assert(!html.includes('<details'));assert.equal((html.match(/<li /g)||[]).length,20);assert(html.includes('overflow-y-auto'));assert(html.includes('[scrollbar-width:none]'));assert(html.includes('240,00'));assert(html.includes('A coordinar'));assert(!html.includes('Gratis'));assert(!html.includes('Advertencia de prueba'));assert(html.includes('Editar carrito'));assert(!html.includes('Finalizar'))
   assert(markup('Retiro en el local').includes('Sin costo de envío'))
   const pending={...pricing,effectiveSubtotal:null,lines:pricing.lines.map(line=>({...line,lineTotal:null}))};const awaiting=render(React.createElement(MemoryRouter,null,React.createElement(Summary,{pricing:pending})));assert(awaiting.includes('Pendiente de verificación'));assert(!awaiting.includes('$ 0'))
  }finally{r.dispose()}

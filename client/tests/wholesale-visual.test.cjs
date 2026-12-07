@@ -128,7 +128,7 @@ test('retail summary presents actual total before separated wholesale progress u
   assert.equal(pricing.effectiveSubtotal,8950)
   assert.equal(pricing.wholesaleCandidate,6370)
   assert.equal(pricing.wholesaleAmountRemaining,43630)
-  const total = html.indexOf('Total estimado')
+  const total = html.indexOf('Total de mercadería')
   const access = html.indexOf('Progreso mayorista')
   const candidate = html.indexOf(formatCurrency(6370))
   assert(total >= 0); assert(html.includes(formatCurrency(8950)))
@@ -143,7 +143,7 @@ test('retail summary presents actual total before separated wholesale progress u
 test('wholesale summary prioritizes unlocked benefit, total and savings before the full bar', () => {
   const pricing = calculateCartPricing([{...item,quantity:3}],policy)
   const html = render(CartSummary,{pricing})
-  const unlocked=html.indexOf('Condición mayorista estimada'),total=html.indexOf('Total estimado'),savings=html.indexOf('Ahorrás'),bar=html.indexOf('role="progressbar"')
+  const unlocked=html.indexOf('Condición mayorista estimada'),total=html.indexOf('Total de mercadería'),savings=html.indexOf('Ahorrás'),bar=html.indexOf('role="progressbar"')
   assert(unlocked>=0 && unlocked<total && total<savings && savings<bar)
   assert(html.includes(formatCurrency(pricing.effectiveSubtotal)))
   assert(html.includes(formatCurrency(pricing.wholesaleSavings)))
@@ -155,7 +155,7 @@ test('wholesale summary prioritizes unlocked benefit, total and savings before t
 test('missing wholesale and disabled summaries retain actual retail total without misleading progress', () => {
   for (const pricing of [calculateCartPricing([{...item,priceWholesale:null}],policy),calculateCartPricing([item],{...policy,wholesaleEnabled:false})]) {
     const html=render(CartSummary,{pricing})
-    assert(html.includes('Total estimado'))
+    assert(html.includes('Total de mercadería'))
     assert(html.includes(formatCurrency(pricing.effectiveSubtotal)))
     assert(!html.includes('progressbar'))
     assert(!html.includes('Acceso mayorista'))
@@ -163,7 +163,7 @@ test('missing wholesale and disabled summaries retain actual retail total withou
     assert(!html.includes('Calculado con precios mayoristas'))
   }
   const html=render(CartSummary,{pricing:calculateCartPricing([{...item,priceWholesale:null}],policy)})
-  assert(html.indexOf('Total estimado')<html.indexOf('solo tienen precio minorista'))
+  assert(html.indexOf('Total de mercadería')<html.indexOf('solo tienen precio minorista'))
 })
 test('Side Cart presents actual total before compact progress and retains wholesale success', () => {
   previewItems=clarityItems
