@@ -6,6 +6,7 @@ function page(path: string, title: string, description: string, robots: SeoMetad
 
 export const routeSeo: Readonly<Record<string, SeoMetadata>> = {
   home: page('/', 'VITRUNO | Buenas elecciones, todos los días.', 'VITRUNO: productos útiles, atractivos y seleccionados con criterio. Explorá el catálogo y consultanos por WhatsApp.'),
+  combos: page('/combos', 'Combos | VITRUNO', 'Descubrí combos de VITRUNO y consultá precios, condiciones y disponibilidad por WhatsApp.'),
   catalog: page('/productos', 'Productos | VITRUNO', 'Explorá el catálogo de VITRUNO y encontrá productos disponibles y por encargo.'),
   howToBuy: page('/como-comprar', 'Cómo comprar | VITRUNO', 'Conocé cómo comprar en VITRUNO, cómo funciona el carrito y cómo finalizamos la compra por WhatsApp.'),
   faq: page('/preguntas-frecuentes', 'Preguntas frecuentes | VITRUNO', 'Consultá información sobre envíos, medios de pago, productos por encargo y disponibilidad en VITRUNO.'),

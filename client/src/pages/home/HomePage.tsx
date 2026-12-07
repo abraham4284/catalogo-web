@@ -1,3 +1,4 @@
+import { HomeBundles } from './components/HomeBundles'
 import { HomeHero } from './components/HomeHero'
 import { HomeProductFeed } from './components/HomeProductFeed'
 import { HomeFeaturedProduct } from './components/HomeFeaturedProduct'
@@ -40,6 +41,7 @@ export function HomePage() {
           {state.data.products.items.length > 0 && <QuickCatalogActions productsRef={productsRef} categories={state.data.categories} categoryStatus="success" filters={{ page: 1 }} />}
         </>
       )}
+      <HomeBundles />
       <HomeEditorial />
       <HomeBuyingGuide />
     </div>

@@ -1,6 +1,6 @@
 import type { CatalogProductListItem } from '../types/catalog.types'
 export const FEATURED_HERO_PRODUCT_SLUG = 'lattafa-oud-for-glory'
-export type HeroItem = Pick<CatalogProductListItem, 'slug' | 'name' | 'imageUrl' | 'availabilityStatus' | 'priceSale'>
+export type HeroItem = Pick<CatalogProductListItem, 'slug' | 'name' | 'imageUrl' | 'availabilityStatus' | 'priceSale'> & Partial<Pick<CatalogProductListItem, 'priceWholesale' | 'promotions' | 'asOf' | 'nextPriceChangeAt'>>
 export function selectHeroProduct(items: readonly HeroItem[], candidate?: HeroItem) {
   const intended = items.find((item) => item.slug === FEATURED_HERO_PRODUCT_SLUG) ?? (candidate?.slug === FEATURED_HERO_PRODUCT_SLUG ? candidate : undefined)
   return intended?.imageUrl ? intended : items.find((item) => item.availabilityStatus === 'in_stock' && item.imageUrl) ?? intended

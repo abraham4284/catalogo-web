@@ -483,3 +483,15 @@ Implementado en dev por confirmación del usuario; qa es su referencia de revisi
 - [x] Preparar docs/wholesale-f3-release-gate-validation.md y docs/wholesale-f3-qa-to-master-pr.md; identificar Railway, plan postdeploy y límites de rollback v5→v4.
 - [ ] Propietario: promover documentación dev → qa, revisar diff/conflictos del PR real y confirmar revisión recuperable en Railway antes de publicar. Sin rollback disponible, mantener NO-GO operativo.
 - [ ] Propietario: promoción qa → master/despliegue manual y smoke inmediato con API configurada y Android/Chrome/iOS/Safari. Codex no publicó ni envió mensajes.
+
+## F3-A — Combos, promociones y descubrimiento — 2026-12-07
+- [x] Contrastar contrato público de Cajora y GET locales reales con schemas; negocio/productos/combos y detalles HTTP 200 con no-store.
+- [x] Incorporar promociones por tier con fail-closed, precio maestro separado, tachado únicamente de oferta vigente del mismo tier y consulta comercial sin agregar al carrito con otro importe.
+- [x] Implementar /combos y /combos/:slug, búsqueda/paginación URL, errores/retry/404, composición, condiciones, ahorro backend, capacidad estimada y agotados visibles.
+- [x] Añadir sección independiente Home limitada a cuatro combos, navegación compartida, rutas lazy, canonical/OG y sitemap; conservar orden 8+categorías+4 y productos sin oferta.
+- [x] Reloj compartido asOf+monotónico, countdown accesible, retiro al vencer, revalidación con dedupe/cancelación, foco/visibilidad y cleanup; eliminar reutilización de snapshots comerciales de merchandising.
+- [x] Conservar dominio/persistencia v5, AMOUNT/QUANTITY, encargos 30/70 y medición; solo aviso de transición en CartPage. Sin nuevas dependencias ni datos/hosting/backend modificados.
+- [x] 11 pruebas nuevas focalizadas y suite 173/173; lint/build correctos. Smoke fixtures 320/375/390/768/1440 y API/UI real local 375/1440; expiración producto/combo con 503 y retry comprobada.
+- [ ] Verificar Cloudflare/headers y fallback SPA productivos, Android/iOS/Safari físicos y red móvil al promover manualmente; no acreditados por pruebas locales.
+- [ ] F3-B: carrito PRODUCT/BUNDLE, migración, integración de promociones, Decimal.js, revalidación conjunta y WhatsApp/checkout unificados. Fuera de F3-A.
+- [x] Evidencias, PASS/PENDIENTE y límites en docs/vitruno-f3a-combos-promociones-validation.md. Sin commits, PR ni promoción automática.

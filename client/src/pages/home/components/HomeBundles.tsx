@@ -1,0 +1,15 @@
+import { Link } from 'react-router-dom'
+import { useBundles } from '@/features/catalog/hooks/useBundles'
+import { BundleGrid } from '@/features/catalog/components/BundleCard'
+
+export function HomeBundles() {
+  const state = useBundles(1, '', 4)
+  if (state.status === 'loading') return <div aria-label="Consultando combos" className="grid grid-cols-2 gap-4 md:grid-cols-4">{[1, 2, 3, 4].map(n => <div key={n} className="aspect-square rounded-lg bg-muted motion-safe:animate-pulse" />)}</div>
+  if (state.status === 'error') return <div className="text-sm text-muted-foreground"><p>No pudimos consultar los combos. Los productos siguen disponibles.</p><button type="button" className="min-h-11 underline" onClick={state.retry}>Reintentar combos</button></div>
+  if (!state.data.items.length) return null
+  return <section aria-labelledby="home-bundles" className="space-y-5 border-t pt-8">
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="home-bundles" className="text-2xl font-semibold">Combos para descubrir</h2><Link to="/combos" className="inline-flex min-h-11 items-center underline">Ver todos los combos</Link></div>
+    <p className="text-sm text-muted-foreground">Combinaciones seleccionadas. Consultá precio, condiciones y disponibilidad por WhatsApp.</p>
+    <BundleGrid items={state.data.items} />
+  </section>
+}
