@@ -1,5 +1,14 @@
 # Trabajo
 
+## F2.5 — Combos v2, precios duales y skeletons — 2026-12-07
+- [x] Negociar contractVersion=2 en lista/detalle y todos sus consumidores, preservar params/dedupe y aceptar cuatro modos, incluyendo CUSTOM_PRICES.
+- [x] Separar DTO de red y snapshots v6: históricos/mode:null y cantidades sobreviven, nuevos metadatos no se persisten.
+- [x] Mostrar ventaja comercial desde commercialSavings con HALF_UP; minorista sin tachado, sin ahorro interno de tier confundido ni doble descuento.
+- [x] Skeletons de ocho cards y detalle, aria/reduced motion, mismos breakpoints y refresh sin desmontar; error/retry/vacío conservados.
+- [x] 226/226 tests completos, 38/38 focalizados, lint/build PASS; seis anchos con fixtures y API/UI local real incluyendo CUSTOM_PRICES. Aviso >500kB conservado.
+- [x] Informe único docs/vitruno-f25-combos-v2-skeleton-validation.md con evidencia y PR dev → qa manual. Sin Git de escritura, backend, SQL, configuración ni dependencias modificados.
+- [ ] Propietario: revisión/promoción dev → qa, dispositivos físicos/red móvil y hosting antes de master; no verificados por pruebas locales.
+
 ## F0 — Foundation / repository governance
 - [x] AGENTS.md
 - [x] Documentación canónica

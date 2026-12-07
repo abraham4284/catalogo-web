@@ -1,6 +1,8 @@
 # Estado vigente
 
-Current phase: corrección de checkout con indicaciones y resumen desplazable implementada/validada localmente; QA/promoción manual, dispositivos/hosting y deuda histórica npm pendientes.
+Current phase: F2.5 combos v2, precios duales y skeletons implementados/validados localmente; QA/promoción manual, dispositivos/hosting y deuda histórica npm pendientes.
+
+- F2.5 (2026-12-07): todas las lecturas de combos negocian contractVersion=2, incluyendo CUSTOM_PRICES. Ventaja informativa desde commercialSavings, HALF_UP y minorista sin tachado. DTO de red separado de snapshots: v6 histórico/mode:null y cantidades conservados, sin persistir comparación ni cambiar pricing/calificación/WhatsApp. Skeletons de ocho cards y detalle, reduced motion y refresh sin desmontar. 226/226 tests, 38/38 focalizados, lint/build PASS; aviso >500kB conservado. Edge en seis anchos y API/UI local real con CUSTOM_PRICES; carrito mixto: candidato83500/total82755. Evidencia y PR manual dev → qa en docs/vitruno-f25-combos-v2-skeleton-validation.md. Dispositivos físicos y hosting pendientes.
 
 - Frontend: React + TypeScript + Vite Storefront; shell público compartido con StoreLayout, Header y Footer VITRUNO y responsive.
 - Routing: `/`, `/productos`, `/productos/:slug`, `/combos`, `/combos/:slug`, `/carrito`, `/contacto`, `/como-comprar`, `/preguntas-frecuentes` y `*` dentro del layout; detalles consumen API real y distinguen no disponible de fallos temporales. Slugs inválidos no montan fetching. Header recibe unidades y total desde StoreRoute → StoreLayout; shared no importa Cart.

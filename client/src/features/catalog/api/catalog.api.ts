@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { requestInFlight } from '@/shared/api/inflight'
 import { receiveCommercialData } from '@/shared/commercial/commercial-clock'
-import { bundleDetailSchema, bundlesQuerySchema, bundlesResponseSchema, bundleSlugSchema } from '../schemas/bundle.schemas'
+import { BUNDLE_CONTRACT_VERSION, bundleDetailSchema, bundlesQuerySchema, bundlesResponseSchema, bundleSlugSchema } from '../schemas/bundle.schemas'
 import { getCatalogHttp } from '@/shared/api/catalog-http'
 import {
   catalogBusinessSchema,
@@ -21,10 +21,13 @@ import type {
 } from '../types/catalog.types'
 import { CatalogError, normalizeCatalogError, parseCatalogBackendError } from './catalog.error'
 
+type BundleRequestParams = { contractVersion: typeof BUNDLE_CONTRACT_VERSION } & Partial<z.output<typeof bundlesQuerySchema>>
+type CatalogRequestParams = CatalogProductsQuery | BundleRequestParams
+
 async function performCatalogRequest<T>(
   path: string,
   schema: z.ZodType<T>,
-  params?: CatalogProductsQuery,
+  params?: CatalogRequestParams,
   signal?: AbortSignal,
   optionalMessage = false,
 ): Promise<T> {
@@ -48,7 +51,7 @@ async function performCatalogRequest<T>(
   }
 }
 
-function requestCatalog<T>(path: string, schema: z.ZodType<T>, params?: CatalogProductsQuery, signal?: AbortSignal, optionalMessage = false): Promise<T> {
+function requestCatalog<T>(path: string, schema: z.ZodType<T>, params?: CatalogRequestParams, signal?: AbortSignal, optionalMessage = false): Promise<T> {
   return requestInFlight(JSON.stringify([path, params, optionalMessage]), sharedSignal => performCatalogRequest(path, schema, params, sharedSignal, optionalMessage), signal).catch((error: unknown) => { throw normalizeCatalogError(error) })
 }
 
@@ -91,12 +94,12 @@ export async function getCatalogProductBySlug(slug: string, signal?: AbortSignal
 
 export async function getCatalogBundles(query: { page?: number; limit?: number; search?: string } = {}, signal?: AbortSignal) {
   try {
-    const params = bundlesQuerySchema.parse(query)
+    const params = { ...bundlesQuerySchema.parse(query), contractVersion: BUNDLE_CONTRACT_VERSION }
     return await requestCatalog('/catalog/bundles', bundlesResponseSchema, params, signal, true)
   } catch (error: unknown) { throw normalizeCatalogError(error) }
 }
 export async function getCatalogBundle(slug: string, signal?: AbortSignal) {
   try {
-    return await requestCatalog(`/catalog/bundles/${bundleSlugSchema.parse(slug)}`, bundleDetailSchema, undefined, signal, true)
+    return await requestCatalog(`/catalog/bundles/${bundleSlugSchema.parse(slug)}`, bundleDetailSchema, { contractVersion: BUNDLE_CONTRACT_VERSION }, signal, true)
   } catch (error: unknown) { throw normalizeCatalogError(error) }
 }

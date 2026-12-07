@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { productUnitTypeSchema } from '@/shared/schemas/product-unit'
 import { publicSlugSchema } from '@/shared/schemas/public-slug'
 import { commercialDateSchema, promotionsSchema } from '@/shared/commercial/commercial.schemas'
-import { bundleSchema } from '@/shared/commercial/bundle.schema'
+import { bundleSnapshotSchema } from '@/shared/commercial/bundle.schema'
 
 const positiveSafeInteger = z.number().int().positive().max(Number.MAX_SAFE_INTEGER)
 export const cartAvailabilityStatusSchema = z.enum(['in_stock', 'out_of_stock', 'on_order'])
@@ -19,7 +19,7 @@ export const productCartInputSchema = z.object({
   availabilityStatus: cartAvailabilityStatusSchema, stockAvailable: z.number().int().nonnegative(),
   commercial: cartCommercialSchema.optional(),
 })
-export const bundleCartInputSchema = bundleSchema.extend({ mode: bundleSchema.shape.mode.nullable(), components: z.array(bundleSchema.shape.components.element), kind: z.literal('BUNDLE'), commercial: cartCommercialSchema.optional() })
+export const bundleCartInputSchema = bundleSnapshotSchema.extend({ mode: bundleSnapshotSchema.shape.mode.nullable(), components: z.array(bundleSnapshotSchema.shape.components.element), kind: z.literal('BUNDLE'), commercial: cartCommercialSchema.optional() })
 export const addCartItemInputSchema = z.union([productCartInputSchema, bundleCartInputSchema])
 export const cartItemSchema = z.union([
   productCartInputSchema.extend({ quantity: positiveSafeInteger, pendingVerification: z.literal(true).optional() }),
