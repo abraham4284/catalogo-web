@@ -1,3 +1,4 @@
+import { initializeCartIntroduction } from './compositions/cart-add-feedback'
 import { observeBundleExistence, useBundleExistence } from '@/features/catalog/store/bundle-existence.store'
 import { useCartCatalogRevalidation } from './compositions/useCartCatalogRevalidation'
 import { loadCatalogBusiness } from '@/features/catalog'
@@ -24,6 +25,7 @@ export function StoreRoute() {
   useCartCatalogRevalidation(items, pathname === '/carrito')
   useProductEntryScroll(pathname, key)
   useEffect(() => {
+    initializeCartIntroduction(useCartStore.getState().items.length === 0)
     const synchronizeCart = (event: StorageEvent) => {
       if ((event.key === 'catalogo-web-cart' || event.key === null)
         && !hasSamePersistedCart(event.newValue, useCartStore.getState().items)) void useCartStore.persist.rehydrate()

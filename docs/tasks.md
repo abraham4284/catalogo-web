@@ -521,3 +521,13 @@ Implementado en dev por confirmación del usuario; qa es su referencia de revisi
 - [ ] Revisión/promoción manual dev → qa; WhatsApp nativo, Android/iOS/Safari físicos y hosting antes de master. Sin Git de escritura, PR ni deploy realizados.
 
 - [x] Refinamiento visual de oferta limitada según referencia del propietario: bloque horizontal compacto con dígitos blancos sobre violeta, separadores y descuento sólido junto al precio y en galería; 202 tests/lint/build y seis anchos con Cajora local real, sin cambios comerciales.
+
+
+## Checkout entrega/pago y acción Comprar — 2026-12-07
+- [x] Una pantalla: selección editable, entrega/pago en radio-cards y Tu pedido; dos columnas desktop, resumen final en móvil y sin wizard/datos personales.
+- [x] Ubicación centralizada/enlace Maps seguro al retirar; envío a coordinar sin costo inventado; pago opcional limpiable y entrega obligatoria sin defaults.
+- [x] Resumen primeras tres líneas + desplegable, miniaturas/fallback, unidades comerciales y total completo desde pricing; alertas/revisión y WhatsApp directo conservados.
+- [x] Comprar PRODUCT/BUNDLE con demostración única desktop por pestaña y éxito real; móvil/tablet y compras siguientes solo toast. Sesiones persistidas y vaciar/reagregar no habilitan otra demostración.
+- [x] 211/211 tests, 57/57 focalizados, lint/build/diff check PASS; build con aviso >500kB. Edge en 18 combinaciones (1/3/20 líneas y seis anchos), foco/Escape/Maps, Pixel simulado y Cajora local real.
+- [x] Informe único docs/vitruno-checkout-entrega-pago-comprar-validation.md y texto de PR dev → qa; sin Git de escritura, backend, env ni dependencias modificados.
+- [ ] Revisión/promoción manual dev → qa, dispositivos físicos y hosting/Cloudflare antes de master; límites transaccionales de API pública conservados.

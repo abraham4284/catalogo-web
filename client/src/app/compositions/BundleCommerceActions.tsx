@@ -1,3 +1,4 @@
+import { showCartIntroduction } from './cart-add-feedback'
 import type { Bundle } from '@/features/catalog/schemas/bundle.schemas'
 import { AddToCartButton } from '@/features/cart'
 import { trackAddToCart, trackContact } from '@/features/analytics'
@@ -14,7 +15,7 @@ export function BundleCommerceActions({ bundle }: { bundle: Bundle }) {
   if (bundle.prices.wholesale.eligible && bundle.prices.wholesale.effectivePrice !== null) prices.push({ label: 'Mayorista', amount: bundle.prices.wholesale.effectivePrice })
   const usable = bundleIsCurrent(bundle) && bundle.stockAvailable > 0 && prices.length > 0
   return <div className="space-y-2">
-    {usable ? <AddToCartButton product={toBundleCartSnapshot(bundle)} onAdded={() => trackAddToCart({ idProduct: `bundle:${bundle.idBundle}`, name: bundle.name, price: prices[0].amount })} />
+    {usable ? <AddToCartButton onAddedFeedback={showCartIntroduction} product={toBundleCartSnapshot(bundle)} onAdded={() => trackAddToCart({ idProduct: `bundle:${bundle.idBundle}`, name: bundle.name, price: prices[0].amount })} />
       : <CommercialInquiryLink message={commercialInquiryMessage(bundle.name, prices, bundle.components)} verify={() => bundleIsCurrent(bundle)} onContact={() => trackContact('bundle_inquiry', bundle)}>Consultar combo</CommercialInquiryLink>}
   </div>
 }
