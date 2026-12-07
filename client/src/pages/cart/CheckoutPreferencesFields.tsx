@@ -23,7 +23,7 @@ export function CheckoutPreferencesFields({ preferences, onChange }: {
   const store = storefrontContent.physicalStore
   return <>
     <section className={cardClass}>
-      <fieldset aria-describedby="delivery-help" className="space-y-5">
+      <fieldset aria-describedby={preferences.delivery ? 'delivery-help' : undefined} className="space-y-5">
         <legend className="text-lg font-semibold">Método de entrega</legend>
         <div className="grid min-w-0 gap-3 sm:grid-cols-2">
           {(['Retiro en el local', 'Envío a domicilio'] as const).map(delivery => {
@@ -34,11 +34,11 @@ export function CheckoutPreferencesFields({ preferences, onChange }: {
             </label>
           })}
         </div>
-        <p id="delivery-help" className="text-sm text-muted-foreground">{preferences.delivery === 'Envío a domicilio' ? 'Costo de envío a coordinar por WhatsApp' : preferences.delivery ? 'Coordinamos el retiro por WhatsApp.' : 'Elegí una modalidad de entrega para continuar.'}</p>
+        {preferences.delivery && <p id="delivery-help" className="text-sm text-muted-foreground">{preferences.delivery === 'Envío a domicilio' ? 'Costo de envío a coordinar por WhatsApp' : preferences.delivery ? 'Coordinamos el retiro por WhatsApp.' : 'Elegí una modalidad de entrega para continuar.'}</p>}
       </fieldset>
       {preferences.delivery === 'Retiro en el local' && <a href={store.mapsHref} target="_blank" rel="noopener noreferrer" className="flex min-h-16 min-w-0 items-center gap-3 rounded-xl bg-muted/40 p-4 text-sm hover:bg-accent/40 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2">
         <CheckoutIcon kind="location" />
-        <span className="min-w-0"><span className="block font-medium">{store.address}, {store.city}</span><span className="mt-1 block text-primary underline underline-offset-4">Ver ubicación en Google Maps</span></span>
+        <span className="min-w-0"><span className="block font-medium">{store.address}, {store.city}</span><span className="mt-1 block text-primary underline underline-offset-4">Ver en Google Maps</span></span>
         <span className="ml-auto"><CheckoutIcon kind="external" /></span>
       </a>}
     </section>
