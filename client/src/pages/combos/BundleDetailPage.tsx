@@ -26,9 +26,9 @@ function BundleContent({ bundle }: { bundle: Bundle }) {
       <BundleImage bundle={bundle} eager />
       <div className="min-w-0 space-y-5 break-words"><h1 className="text-3xl font-semibold">{bundle.name}</h1>
         {bundle.description && <p className="whitespace-pre-line text-muted-foreground">{bundle.description}</p>}
-        <p>{modeCopy[bundle.mode]}</p><BundlePrices bundle={bundle} />
+        <p>{modeCopy[bundle.mode]}</p><BundlePrices bundle={bundle} detail />
         <p className="font-medium">{bundle.stockAvailable === 0 ? 'Agotado' : 'Disponibilidad estimada'}</p>
-        <p className="text-sm text-muted-foreground">La disponibilidad es una estimación. No reserva ni garantiza stock conjunto con otros productos; confirmamos la entrega por WhatsApp.</p>
+        <p className="text-sm text-muted-foreground">Confirmá la disponibilidad y coordiná tu entrega por WhatsApp.</p>
         {(bundle.startsAt || bundle.endsAt) && <p className="text-sm">Vigencia{bundle.startsAt ? ` desde ${new Date(bundle.startsAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}` : ''}{bundle.endsAt ? ` hasta ${new Date(bundle.endsAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}` : ''} (hora Argentina).</p>}
         <BundleCommerceActions bundle={bundle} />
         {!bundleIsCurrent(bundle) && <button type="button" className="min-h-11 underline" onClick={() => window.dispatchEvent(new Event('commercial-revalidate'))}>Actualizar precios del combo</button>}
@@ -40,7 +40,11 @@ function BundleContent({ bundle }: { bundle: Bundle }) {
 }
 function LoadBundle({ slug }: { slug: string }) {
   const state = useBundle(slug)
-  if (state.status === 'success') return <BundleContent bundle={state.data} />
+  if (state.status === 'success') return <>
+    {state.refreshing && <p role="status" className="text-xs text-muted-foreground">Actualizando precios…</p>}
+    {state.refreshError && <p role="status" className="text-sm">No pudimos actualizar el combo. <button type="button" className="min-h-11 underline" onClick={state.retry}>Reintentar</button></p>}
+    <BundleContent bundle={state.data} />
+  </>
   return <><Seo metadata={{ title: 'Combo | VITRUNO', description: 'Consultá combos de VITRUNO.', canonical: buildCanonical(`/combos/${slug}`), robots: 'noindex,follow' }} />
     {state.status === 'loading' ? <p role="status" className="min-h-96">Consultando el combo y sus precios…</p> : state.reason === 'not-found' ? <><h1 className="text-3xl font-semibold">Combo no disponible</h1><p>Este combo no está publicado o su vigencia terminó.</p><Link className="underline" to="/combos">Ver combos</Link></> : <><h1 className="text-3xl font-semibold">Detalle del combo</h1><CatalogErrorState onRetry={state.retry} message={state.message} /></>}
   </>

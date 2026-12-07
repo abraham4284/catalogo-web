@@ -22,6 +22,8 @@ export function CombosPage() {
     {state.status === 'loading' && <p role="status" className="min-h-72">Consultando combos y precios vigentes…</p>}
     {state.status === 'error' && <CatalogErrorState onRetry={state.retry} message={state.message} />}
     {state.status === 'success' && <>
+      {state.refreshing && <p role="status" className="text-xs text-muted-foreground">Actualizando precios…</p>}
+      {state.refreshError && <p role="status" className="text-sm">No pudimos actualizar los combos. <button type="button" className="min-h-11 underline" onClick={state.retry}>Reintentar</button></p>}
       {state.data.items.length ? <BundleGrid items={state.data.items} renderActions={bundle => <BundleCommerceActions bundle={bundle} />} /> : <p>No encontramos combos para esta búsqueda.</p>}
       {state.data.pagination.totalPages > 1 && <nav aria-label="Paginación de combos" className="flex flex-wrap justify-center gap-5">
         {page > 1 && <Link className="min-h-11 py-3 underline" to={href(page - 1)}>Anterior</Link>}

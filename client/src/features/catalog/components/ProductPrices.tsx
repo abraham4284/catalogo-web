@@ -1,3 +1,4 @@
+import { PromotionDiscountBadge } from './ProductPromotionBadge'
 import { formatCurrency } from '@/shared/utils/format-currency'
 import { useCatalogPricing } from '../store/business.store'
 import { activePromotion, commercialNow, isCommercialCurrent } from '@/shared/commercial/commercial-clock'
@@ -19,7 +20,11 @@ export function ProductPrices({ priceSale, priceWholesale, variant = 'card', com
   const primaryClass = variant === 'detail' ? 'text-3xl font-semibold tracking-tight' : 'text-lg font-semibold tracking-tight sm:text-2xl'
   const retail = activePromotion(commercial.promotions?.retail, priceSale, commercial)
   const wholesale = hasWholesale ? activePromotion(commercial.promotions?.wholesale, priceWholesale, commercial) : null
-  const price = (master: number, offer: Promotion | null, label: string) => <>
+  const combinedCountdown = retail?.showCountdown && wholesale?.showCountdown && retail.endsAt && retail.endsAt === wholesale.endsAt
+  const price = (master: number, offer: Promotion | null, label: string) => variant === 'detail' ? <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <span>{formatCurrency(offer?.effectivePrice ?? master)}</span>
+    {offer && <><span className="text-sm font-normal text-muted-foreground"><span className="sr-only">Precio original {label} </span><s>{formatCurrency(master)}</s></span><PromotionDiscountBadge offer={offer} label={label.replace(/^Precio /, '')} /></>}
+  </span> : <>
     {offer && <span className="block text-xs font-normal text-muted-foreground"><span className="sr-only">Precio original {label} </span><s>{formatCurrency(master)}</s></span>}
     {formatCurrency(offer?.effectivePrice ?? master)}
     {offer && <span className="block text-xs font-medium text-primary">Oferta {label.replace(/^Precio /, '').toLowerCase()} · {offer.discountPercentage}% de descuento</span>}
@@ -34,8 +39,9 @@ export function ProductPrices({ priceSale, priceWholesale, variant = 'card', com
       <dt>{retailLabel}</dt>
       <dd>{price(priceSale, retail, retailLabel)}</dd>
     </div> : <div className="text-sm text-muted-foreground"><dt className="sr-only">Modalidad de venta</dt><dd>Solo minorista</dd></div>)}
-    {retail && <div><dt className="sr-only">Vigencia minorista</dt><dd><CommercialCountdown snapshot={commercial} {...retail} label="Oferta minorista" /></dd></div>}
-    {wholesale && <div><dt className="sr-only">Vigencia mayorista</dt><dd><CommercialCountdown snapshot={commercial} {...wholesale} label="Oferta mayorista" /></dd></div>}
+    {retail && !combinedCountdown && <div><dt className="sr-only">Vigencia minorista</dt><dd><CommercialCountdown snapshot={commercial} {...retail} label="Oferta minorista" variant={variant === 'detail' ? 'featured' : 'compact'} /></dd></div>}
+    {wholesale && !combinedCountdown && <div><dt className="sr-only">Vigencia mayorista</dt><dd><CommercialCountdown snapshot={commercial} {...wholesale} label="Oferta mayorista" variant={variant === 'detail' ? 'featured' : 'compact'} /></dd></div>}
+    {combinedCountdown && <div><dt className="sr-only">Vigencia de las ofertas</dt><dd><CommercialCountdown snapshot={commercial} {...retail} label="Oferta minorista y mayorista" variant={variant === 'detail' ? 'featured' : 'compact'} /></dd></div>}
     {commercial.asOf && !isCommercialCurrent(commercial, commercialNow(commercial)) && <div><dt className="sr-only">Estado del precio</dt><dd className="text-xs text-muted-foreground">Oferta no verificada. Consultá el precio vigente.</dd></div>}
   </dl>
 }

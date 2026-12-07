@@ -167,7 +167,7 @@ const wholesaleFaq = {
     {
       question: "¿Ya soy cliente mayorista?",
       answer:
-        "Si ya sos cliente mayorista, escribinos por WhatsApp para identificar tu condición en Cajora y coordinar tu compra. El catálogo público no reconoce automáticamente tu condición de cliente.",
+        "Si ya sos cliente mayorista, escribinos por WhatsApp para confirmar tu condición y coordinar tu compra. El catálogo público no reconoce automáticamente tu condición de cliente.",
       action: WHOLESALE_CONDITIONS_ACTION,
     },
   ],

@@ -1,23 +1,21 @@
 import { formatCurrency } from '@/shared/utils/format-currency'
 import { commercialLine, commercialSum } from '@/shared/utils/commercial-money'
 import type { PricingType } from '@/shared/types/pricing'
-import type { WhatsAppCheckoutItem } from '../types/whatsapp.types'
-export function buildWhatsAppCheckoutMessage(items: readonly WhatsAppCheckoutItem[], pricingType: PricingType = 'RETAIL'): string {
+import type { WhatsAppCheckoutItem, CheckoutPreferences } from '../types/whatsapp.types'
+export function buildWhatsAppCheckoutMessage(items: readonly WhatsAppCheckoutItem[], pricingType: PricingType = 'RETAIL', preferences: CheckoutPreferences = {}): string {
   if (!items.length || !['RETAIL', 'WHOLESALE'].includes(pricingType)) throw new Error('La consulta requiere líneas válidas.')
-  const lines = items.flatMap(item => {
+  if (preferences.payment && !['Efectivo', 'Transferencia'].includes(preferences.payment)) throw new Error('Pago inválido.')
+  if (preferences.delivery && !['Retiro en el local', 'Envío a domicilio'].includes(preferences.delivery)) throw new Error('Entrega inválida.')
+  const lines = items.map(item => {
     const name = item.name.replace(/\s+/g, ' ').trim()
     const total = commercialLine(item.unitPrice, item.quantity)
     if (!name || !Number.isFinite(item.lineTotal) || item.lineTotal !== total) throw new Error('Los datos de la consulta no son válidos.')
-    const bundle = item.kind === 'BUNDLE'
-    if (bundle && (!item.components?.length || item.components.some(c => !c.name.trim() || !Number.isSafeInteger(c.quantity) || c.quantity <= 0))) throw new Error('Composición inválida.')
-    return [`- ${item.quantity} x ${bundle ? 'Combo' : 'Producto'}: ${name} — ${formatCurrency(item.unitPrice)} c/u — subtotal ${formatCurrency(total)}`,
-      ...(bundle ? [`  Incluye por combo (informativo, sin cargo adicional): ${item.components!.map(c => `${c.quantity} x ${c.name.replace(/\s+/g, ' ').trim()}`).join('; ')}.`] : [])]
+    return `- ${item.quantity} × ${name} — ${formatCurrency(item.unitPrice)} c/u — Subtotal: ${formatCurrency(total)}`
   })
   const total = commercialSum(items.map(item => item.lineTotal))
-  return ['Hola, quiero consultar por esta propuesta de productos y combos:', '',
-    `Tipo: propuesta ${pricingType === 'WHOLESALE' ? 'mayorista' : 'minorista'} estimada`, '', ...lines, '',
-    `Total estimado de mercadería: ${formatCurrency(total)}`, '',
-    'La condición comercial es estimada; no acredita mi condición de cliente mayorista.',
-    'Quisiera confirmar en Cajora cliente, precio final, stock conjunto y entrega. La web no reserva productos. Gracias.',
+  return ['¡Hola! Quiero consultar por estos productos:', '', ...lines, '', `Total: ${formatCurrency(total)}`, '',
+    ...(preferences.payment ? [`Pago: ${preferences.payment}`] : []),
+    ...(preferences.delivery ? [`Entrega: ${preferences.delivery}`] : []), '',
+    '¿Me confirman la disponibilidad para coordinar mi compra? ¡Gracias!',
   ].join('\n')
 }

@@ -118,28 +118,28 @@ run('stale responses cannot replace changed selection, while an in-flight quanti
   r.store.getState().incrementItem('PRODUCT:1'); r.store.getState().applyVerification(revision, sources); assert.equal(r.store.getState().items[0].quantity, 2)
   r.store.getState().removeItem('PRODUCT:1'); r.store.getState().applyVerification(revision, sources); assert.equal(r.store.getState().items.length, 0)
 })
-run('final WhatsApp revalidates business/products/bundles and encodes composition without charging it twice', async r => {
+run('verified WhatsApp uses coordinated sources without extra GET or component charges', async r => {
   const p = r.product(), b = r.bundle(); r.store.getState().addItem(r.mapper.toCartSnapshot(p)); r.store.getState().addItem(r.mapper.toBundleCartSnapshot(b))
   const api = r.api([p], [b]); await reconcile(r, api)
-  const before = api.calls.length, result = await r.load('app/compositions/prepare-cart-whatsapp').prepareCartWhatsApp(api)
-  assert(result.href); assert(api.calls.length > before); const message = new URL(result.href).searchParams.get('text')
-  assert(message.includes('Combo: Combo 1')); assert(message.includes('Producto: Producto 1')); assert(message.includes('3 x Producto 1')); assert(message.includes('35,00')); assert(message.includes('estimada')); assert(message.includes('no reserva'))
+  const before = api.calls.length, result = await r.load('app/compositions/prepare-cart-whatsapp').prepareCartWhatsApp({ delivery: 'Retiro en el local' })
+  assert(result.href); assert.equal(api.calls.length, before); const message = new URL(result.href).searchParams.get('text')
+  assert(message.includes('1 × Combo 1')); assert(message.includes('1 × Producto 1')); assert(!message.includes('3 × Producto 1')); assert(message.includes('35,00')); assert(!/estimada|Cajora|no reserva|Incluye/.test(message))
   assert(!/idProduct|idBundle|deposit|cost|Purchase|cumple el mínimo/.test(message)); assert.equal(result.isCurrent(), true)
   r.store.setState({ verifiedPolicy: { ...r.policy, wholesaleEnabled: false } }); assert.equal(result.isCurrent(), false)
   r.store.setState({ verifiedPolicy: r.policy }); r.store.getState().incrementItem('PRODUCT:1'); assert.equal(result.isCurrent(), false)
 })
 run('changed price/composition/policy before WhatsApp requires review that persists across retries', async r => {
   const p = r.product(), b = r.bundle(); r.store.getState().addItem(r.mapper.toBundleCartSnapshot(b))
-  const api = r.api([p], [b]); await reconcile(r, api); p.priceWholesale = 15
-  let result = await r.load('app/compositions/prepare-cart-whatsapp').prepareCartWhatsApp(api)
+  const api = r.api([p], [b]); await reconcile(r, api); p.priceWholesale = 15; r.store.getState().retry(); await reconcile(r, api)
+  let result = await r.load('app/compositions/prepare-cart-whatsapp').prepareCartWhatsApp({ delivery: 'Retiro en el local' })
   assert.equal(result.href, undefined); assert(r.store.getState().verification.reviewRequired)
   r.store.getState().retry(); await reconcile(r, api); assert(r.store.getState().verification.reviewRequired)
-  r.store.getState().acknowledgeChanges(); result = await r.load('app/compositions/prepare-cart-whatsapp').prepareCartWhatsApp(api); assert(result.href)
+  r.store.getState().acknowledgeChanges(); result = await r.load('app/compositions/prepare-cart-whatsapp').prepareCartWhatsApp({ delivery: 'Retiro en el local' }); assert(result.href)
 })
-run('quantity edit during final verification prevents opening a stale prepared message', async r => {
+run('quantity edit revokes a prepared message synchronously before any navigation', async r => {
   const p = r.product(); r.store.getState().addItem(r.mapper.toCartSnapshot(p)); const api = r.api([p], []); await reconcile(r, api)
-  const pending = r.load('app/compositions/prepare-cart-whatsapp').prepareCartWhatsApp(api)
-  r.store.getState().incrementItem('PRODUCT:1'); const result = await pending; assert.equal(result.href, undefined); assert(result.reason.includes('cambió'))
+  const pending = r.load('app/compositions/prepare-cart-whatsapp').prepareCartWhatsApp({ delivery: 'Retiro en el local' })
+  const result = await pending; assert(result.href); r.store.getState().incrementItem('PRODUCT:1'); assert.equal(result.isCurrent(), false); assert.equal(r.load('app/compositions/prepare-cart-whatsapp').prepareCartWhatsApp({ delivery: 'Retiro en el local' }).href, undefined)
 })
 
 run('rehydration keeps references stable for storage echoes but revokes commercial trust in memory', r => {

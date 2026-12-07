@@ -32,14 +32,27 @@ export function useCommercialRefresh(data: unknown, refresh: () => void) {
     return registerCommercialDeadline(getRemaining)
   }, [data])
   useEffect(() => {
-    const revalidate = () => { if (document.visibilityState !== 'hidden') refresh() }
+    let away = document.visibilityState === 'hidden', lastRefresh = performance.now(), timer: ReturnType<typeof setTimeout> | undefined
+    const leave = () => { away = true }
+    const revalidate = () => {
+      if (document.visibilityState === 'hidden') { leave(); return }
+      if (!away) return
+      away = false
+      if (performance.now() - lastRefresh < 60_000 && !expired) return
+      clearTimeout(timer)
+      timer = setTimeout(() => { lastRefresh = performance.now(); refresh() }, 80)
+    }
+    const force = () => { if (document.visibilityState !== 'hidden') { clearTimeout(timer); lastRefresh = performance.now(); refresh() } }
+    window.addEventListener('blur', leave)
     window.addEventListener('focus', revalidate)
-    window.addEventListener('commercial-revalidate', revalidate)
+    window.addEventListener('commercial-revalidate', force)
     document.addEventListener('visibilitychange', revalidate)
     return () => {
+      clearTimeout(timer)
+      window.removeEventListener('blur', leave)
       window.removeEventListener('focus', revalidate)
-      window.removeEventListener('commercial-revalidate', revalidate)
+      window.removeEventListener('commercial-revalidate', force)
       document.removeEventListener('visibilitychange', revalidate)
     }
-  }, [refresh])
+  }, [refresh, expired])
 }

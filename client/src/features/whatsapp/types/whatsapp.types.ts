@@ -1,3 +1,5 @@
+export type CheckoutPreferences = { payment?: 'Efectivo' | 'Transferencia'; delivery?: 'Retiro en el local' | 'Envío a domicilio' }
+
 export type WhatsAppCheckoutItem = {
   kind?: 'PRODUCT' | 'BUNDLE'
   components?: readonly { name: string; quantity: number }[]
