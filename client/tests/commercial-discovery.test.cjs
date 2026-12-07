@@ -21,7 +21,7 @@ const asOf = '2026-12-07T12:00:00.000Z', endsAt = '2026-12-07T13:00:00.000Z'
 const offer = { idPromotion: 1, originalPrice: 100, effectivePrice: 80, discountPercentage: 20, startsAt: asOf, endsAt, showCountdown: true }
 const product = { idProduct: 1, name: 'Producto', slug: 'producto', description: null, price: 100, priceSale: 100, priceWholesale: 90, unitType: 'UNIT', imageUrl: null, category: { idProductCategory: 1, name: 'Categoría', slug: 'categoria' }, saleMode: 'stock', availabilityStatus: 'in_stock', availabilityNote: null, stockAvailable: 5, secondaryImageUrl: null }
 const tier = { eligible: true, effectivePrice: 150, savings: 10, reason: null }
-const bundle = { idBundle: 1, name: 'Combo', slug: 'combo', description: null, imageUrl: null, mode: 'FIXED_PRICE', components: [{ idProduct: 1, slug: 'producto', name: 'Producto', imageUrl: null, quantity: 2 }], stockAvailable: 0, availabilityStatus: 'out_of_stock', prices: { retail: tier, wholesale: { ...tier, reason: 'CUSTOMER_QUALIFICATION_REQUIRED', warnings: ['AUTO_RETAIL_ABOVE_WHOLESALE'] } }, startsAt: null, endsAt, showCountdown: true }
+const bundle = { idBundle: 1, name: 'Combo', slug: 'combo', description: null, imageUrl: null, mode: 'FIXED_PRICE', contractVersion: 2, canonicalMode: 'FIXED_PRICE', commercialSavings: null, components: [{ idProduct: 1, slug: 'producto', name: 'Producto', imageUrl: null, quantity: 2 }], stockAvailable: 0, availabilityStatus: 'out_of_stock', prices: { retail: tier, wholesale: { ...tier, reason: 'CUSTOMER_QUALIFICATION_REQUIRED', warnings: ['AUTO_RETAIL_ABOVE_WHOLESALE'] } }, startsAt: null, endsAt, showCountdown: true }
 
 test('product legacy and invalid individual promotions keep master data intact', () => {
   assert.equal(schemas.catalogProductListItemSchema.parse(product).promotions, undefined)
@@ -82,8 +82,8 @@ test('ProductPrices strikes only same-tier active offers and obeys wholesale vis
   assert(!html.includes('Oferta mayorista')); assert(html.includes('Solo minorista'))
 })
 test('bundle schema accepts actual modes, page metadata and nullable ineligible tier without message', () => {
-  for (const mode of ['FIXED_PRICE', 'AUTO_RETAIL', 'AUTO_WHOLESALE']) {
-    const data = bundles.bundlesResponseSchema.parse({ items: [{ ...bundle, mode, prices: { retail: { eligible: false, effectivePrice: null, savings: null, reason: 'WHOLESALE_REQUIRED' }, wholesale: tier } }], asOf, nextPriceChangeAt: endsAt, wholesaleIsEstimate: true, pagination: { page: 1, limit: 100, totalRecords: 1, totalPages: 1 } })
+  for (const mode of ['FIXED_PRICE', 'AUTO_RETAIL', 'AUTO_WHOLESALE', 'CUSTOM_PRICES']) {
+    const data = bundles.bundlesResponseSchema.parse({ items: [{ ...bundle, mode, canonicalMode: mode, prices: { retail: { eligible: false, effectivePrice: null, savings: null, reason: 'WHOLESALE_REQUIRED' }, wholesale: tier } }], asOf, nextPriceChangeAt: endsAt, wholesaleIsEstimate: true, pagination: { page: 1, limit: 100, totalRecords: 1, totalPages: 1 } })
     assert.equal(data.items[0].asOf, asOf); assert.equal(data.items[0].prices.retail.effectivePrice, null)
   }
   assert.equal(bundles.bundleDetailSchema.safeParse({ ...bundle, asOf, nextPriceChangeAt: null, wholesaleIsEstimate: true }).success, true)
@@ -92,9 +92,9 @@ test('bundle schema accepts actual modes, page metadata and nullable ineligible 
   assert.equal(bundles.bundlesQuerySchema.safeParse({ limit: 101 }).success, false)
   assert.equal(bundles.bundlesQuerySchema.safeParse({ search: 'x'.repeat(151) }).success, false)
 })
-test('bundle UI shows authoritative savings once, null never becomes zero and expiry fails closed', () => {
+test('bundle UI shows only backend commercial savings, null never becomes zero and expiry fails closed', () => {
   const { BundlePrices } = load('features/catalog/components/BundleCard')
-  let value = clock.receiveCommercialData(bundles.bundleDetailSchema.parse({ ...bundle, asOf, nextPriceChangeAt: null, wholesaleIsEstimate: true }))
+  let value = clock.receiveCommercialData(bundles.bundleDetailSchema.parse({ ...bundle, prices: { ...bundle.prices, retail: { ...tier, effectivePrice: 200 } }, commercialSavings: { amount: 50, percentage: 25 }, asOf, nextPriceChangeAt: null, wholesaleIsEstimate: true }))
   let html = renderToStaticMarkup(React.createElement(BundlePrices, { bundle: value, detail: true }))
   assert(html.includes('150')); assert(html.includes('Ahorrás')); assert(html.includes('puede superar'))
   value = clock.receiveCommercialData({ ...value, prices: { retail: { ...tier, eligible: false, effectivePrice: null }, wholesale: { ...tier, eligible: false, effectivePrice: null } } })
