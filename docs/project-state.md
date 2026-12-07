@@ -1,6 +1,8 @@
 # Estado vigente
 
-Current phase: F2.5 combos v2, precios duales y skeletons implementados/validados localmente; QA/promoción manual, dispositivos/hosting y deuda histórica npm pendientes.
+Current phase: hotfix de enlace Combos permanente implementado/validado localmente sobre F2.5; QA/promoción manual, dispositivos/hosting y deuda histórica npm pendientes.
+
+- HOTFIX navegación (2026-12-07): Combos permanente desde storeNavigation en Header/menú/Footer, sin filtros ni props de existencia. Eliminados store/GET limit=1 y escritura lateral de useBundles; Home conserva su propia lógica de contenido. Se corrige dependencia asíncrona de visibilidad sin atribuir la causa de un posible cero inesperado del backend. Sin cambios de contrato v2, pricing, skeletons, carrito o WhatsApp. 226/226 pruebas, commercial-ux9/9, lint/build/diff check PASS; Edge375/1440 con vacío,500,fallo de red,parse inválido y timeout15s:34 checks/50GET/cero errores JS/cero limit=1. Aviso >500kB conservado. Evidencia y límites en entrada HOTFIX de docs/tasks.md. Publicación manual dev → qa → master pendiente.
 
 - F2.5 (2026-12-07): todas las lecturas de combos negocian contractVersion=2, incluyendo CUSTOM_PRICES. Ventaja informativa desde commercialSavings, HALF_UP y minorista sin tachado. DTO de red separado de snapshots: v6 histórico/mode:null y cantidades conservados, sin persistir comparación ni cambiar pricing/calificación/WhatsApp. Skeletons de ocho cards y detalle, reduced motion y refresh sin desmontar. 226/226 tests, 38/38 focalizados, lint/build PASS; aviso >500kB conservado. Edge en seis anchos y API/UI local real con CUSTOM_PRICES; carrito mixto: candidato83500/total82755. Evidencia y PR manual dev → qa en docs/vitruno-f25-combos-v2-skeleton-validation.md. Dispositivos físicos y hosting pendientes.
 

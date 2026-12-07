@@ -89,19 +89,42 @@ test('native checkout link has synchronous revocation and one event per valid ac
     valid=false;a.props.onClick({preventDefault(){prevented++}});assert.equal(events,1);assert.equal(stale,1);assert.equal(prevented,1); a.props.onAuxClick({button:1,preventDefault(){prevented++}});assert.equal(events,1);assert.equal(prevented,2)
   } finally { r.dispose() }
 })
-test('navigation existence is shared, abortable, conservative on error and based on publication not stock', async () => {
-  for(const mode of ['empty','published','error']) {
-    let calls=0,resolve,reject,signal
-    const r=runtime({'features/catalog/api/catalog.api':{getCatalogBundles:(q,s)=>{calls++;assert.equal(q.limit,1);signal=s;return new Promise((a,b)=>{resolve=a;reject=b})}}})
-    try {
-      const mod=r.load('features/catalog/store/bundle-existence.store'),stopA=mod.observeBundleExistence(),stopB=mod.observeBundleExistence()
-      assert.equal(calls,1);stopA();await Promise.resolve();assert(!signal.aborted)
-      if(mode==='error')reject(Error('503'));else resolve({items:mode==='empty'?[]:[{stockAvailable:0}],pagination:{totalRecords:mode==='empty'?0:1}})
-      await new Promise(a=>setImmediate(a));assert.equal(mod.useBundleExistence.getState().exists,mode!=='empty')
-      assert.equal(mod.useBundleExistence.getState().status,mode==='error'?'error':'success');stopB();await Promise.resolve()
-    } finally{r.dispose()}
-  }
+test('Combos is a permanent unique link in desktop, mobile and footer with active route and prefetch', () => {
+  const prefetched = [], noop = () => {}, r = runtime({
+    '@phosphor-icons/react/dist/csr/Gift': { GiftIcon: () => React.createElement('svg', { 'aria-hidden': true }) },
+    '@phosphor-icons/react/dist/csr/ShoppingBag': { ShoppingBagIcon: () => React.createElement('svg', { 'aria-hidden': true }) },
+    'app/compositions/useStorefrontPricing': { useStorefrontPricing: () => ({}) },
+    'app/storefront-ui.store': { useStorefrontUi: () => ({ panel: 'menu', contentPanel: 'menu', closePanel: noop, closeForNavigation: noop }) },
+    'shared/components/ui/SidePanel': { SidePanel: ({ children }) => children },
+    'app/navigation-prefetch': { prefetchRoute: href => prefetched.push(href) },
+  })
+  try {
+    const Header = r.load('shared/components/layout/StoreHeader').StoreHeader
+    const Footer = r.load('shared/components/layout/StoreFooter').StoreFooter
+    const Panels = r.load('app/compositions/StorePanels').StorePanels
+    const wrap = element => render(React.createElement(MemoryRouter, { initialEntries: ['/combos'] }, element))
+    const props = { cartCount: 0, cartTotal: null, cartOpen: false, menuOpen: false, onOpenCart: noop, onOpenMenu: noop, onPrefetchRoute: href => prefetched.push(href) }
+    const elements = [Header(props), Footer({ note: '', onPrefetchRoute: props.onPrefetchRoute, onCookiePreferences: noop }), Panels()]
+    function links(element) {
+      if (!React.isValidElement(element)) return []
+      return [...(element.props.to === '/combos' ? [element] : []), ...React.Children.toArray(element.props.children).flatMap(links)]
+    }
+    for (const element of elements) {
+      const html = wrap(element), [link, ...duplicates] = links(element)
+      assert.equal((html.match(/href="\/combos"/g) || []).length, 1)
+      assert(link); assert.equal(duplicates.length, 0)
+      link.props.onFocus(); link.props.onPointerEnter()
+    }
+    for (const element of [elements[0], elements[2]]) {
+      const html = wrap(element)
+      assert(/aria-current="page"/.test(html)); assert(html.includes('<svg'))
+      assert(html.includes('focus-visible:'))
+    }
+    assert.deepEqual(prefetched, Array(6).fill('/combos'))
+    assert.equal(r.load('shared/components/layout/store-navigation').storeNavigation.filter(link => link.href === '/combos').length, 1)
+  } finally { r.dispose() }
 })
+
 test('focus and visibility coalesce after real absence and age; Escape/focus alone do not refresh', async t => {
   const saved={window:global.window,document:global.document,performance:global.performance}
   let now=0;const effects=[],w=new EventTarget(),d=new EventTarget();d.visibilityState='visible'
