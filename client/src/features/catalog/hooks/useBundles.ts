@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { recordBundleExistence } from '../store/bundle-existence.store'
 import { useCommercialRefresh } from '@/shared/commercial/useCommercial'
 import { getCatalogBundle, getCatalogBundles } from '../api/catalog.api'
 import { CatalogError } from '../api/catalog.error'
@@ -33,7 +32,7 @@ function useBundleResource<T>(key: string, load: (signal: AbortSignal) => Promis
 }
 export function useBundles(page = 1, search = '', limit = 20) {
   const key = JSON.stringify([page, search, limit])
-  const load = useCallback((signal: AbortSignal) => getCatalogBundles({ page, search, limit }, signal).then(data => { if (!signal.aborted && !search) recordBundleExistence(data.pagination.totalRecords); return data }), [page, search, limit])
+  const load = useCallback((signal: AbortSignal) => getCatalogBundles({ page, search, limit }, signal), [page, search, limit])
   return useBundleResource(key, load)
 }
 export function useBundle(slug: string) {
