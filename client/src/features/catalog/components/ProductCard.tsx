@@ -14,7 +14,7 @@ export function ProductCard({ product, actions }: { product: CatalogProductListI
           <p className="line-clamp-1 min-h-4 text-xs text-muted-foreground">{product.category.name}</p>
           <h3 className="line-clamp-2 min-h-11 text-sm font-semibold sm:text-base leading-snug">{product.name}</h3>
           <div className="mt-auto space-y-2 sm:space-y-3">
-            <ProductPrices priceSale={product.priceSale} priceWholesale={product.priceWholesale} />
+            <ProductPrices priceSale={product.priceSale} priceWholesale={product.priceWholesale} commercial={product} />
             <div className="flex min-h-7 min-w-0 items-start [&>span]:max-w-full [&>span]:flex-wrap [&>span]:[overflow-wrap:anywhere]">
               {product.availabilityStatus !== 'out_of_stock' && <ProductAvailabilityBadge status={product.availabilityStatus} />}
             </div>

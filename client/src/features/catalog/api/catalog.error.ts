@@ -49,7 +49,7 @@ export function normalizeCatalogError(error: unknown): CatalogError {
     })
   }
 
-  if (axios.isCancel(error)) {
+  if (axios.isCancel(error) || (error instanceof Error && error.name === 'AbortError')) {
     return new CatalogError('NETWORK', 'Solicitud cancelada.', { isCancelled: true })
   }
 

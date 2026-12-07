@@ -26,7 +26,7 @@ export function ProductDetail({ product, actions }: { product: CatalogProductDet
             <ProductShareButton name={product.name} slug={product.slug} />
           </div>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{product.name}</h1>
-          <ProductPrices variant="detail" priceSale={product.priceSale} priceWholesale={product.priceWholesale} />
+          <ProductPrices variant="detail" priceSale={product.priceSale} priceWholesale={product.priceWholesale} commercial={product} />
           <div className="flex flex-wrap items-center gap-2">
             <ProductAvailabilityBadge status={product.availabilityStatus} />
             <LastUnitBadge availabilityStatus={product.availabilityStatus} stockAvailable={product.stockAvailable} />
@@ -37,7 +37,7 @@ export function ProductDetail({ product, actions }: { product: CatalogProductDet
           {description && <p className="max-w-prose whitespace-pre-line text-muted-foreground">{product.description}</p>}
           {product.availabilityNote?.trim() && <p className="rounded-lg border bg-muted/60 p-4 text-sm leading-relaxed whitespace-pre-line">{product.availabilityNote}</p>}
           {actions}
-          <p className="text-xs leading-relaxed text-muted-foreground">{product.availabilityStatus === 'in_stock' ? 'El carrito vuelve a verificar precio y disponibilidad antes de habilitar WhatsApp.' : product.availabilityStatus === 'on_order' ? 'Consultanos para confirmar condiciones y plazo del encargo.' : 'Consultanos para conocer la disponibilidad actual.'}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{product.promotions?.retail || product.promotions?.wholesale ? 'Las ofertas se confirman por WhatsApp y no se aplican automáticamente en el carrito.' : product.availabilityStatus === 'in_stock' ? 'El carrito vuelve a verificar precio y disponibilidad antes de habilitar WhatsApp.' : product.availabilityStatus === 'on_order' ? 'Consultanos para confirmar condiciones y plazo del encargo.' : 'Consultanos para conocer la disponibilidad actual.'}</p>
         </div>
       </div>
       {product.richContent && product.richContent.blocks.length > 0 && (

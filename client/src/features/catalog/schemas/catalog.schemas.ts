@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { commercialDateSchema, promotionsSchema } from '@/shared/commercial/commercial.schemas'
 import { productUnitTypeSchema } from '@/shared/schemas/product-unit'
 import { wholesalePolicySchema } from '@/shared/schemas/wholesale-policy'
 import { publicSlugSchema } from '@/shared/schemas/public-slug'
@@ -37,6 +38,9 @@ const catalogProductBaseSchema = z.object({
   slug: catalogSlugSchema,
   name: z.string(),
   description: z.string().nullable(),
+  promotions: promotionsSchema.optional(),
+  asOf: commercialDateSchema.optional().catch(undefined),
+  nextPriceChangeAt: commercialDateSchema.nullable().optional().catch(undefined),
   price: z.number(), // Compatibility only; commercial calculations use the explicit prices.
   unitType: productUnitTypeSchema.nullable().catch(null),
   priceSale: z.number().finite().nonnegative(),

@@ -17,6 +17,7 @@ export function CartPage() {
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-semibold">Carrito</h1>
+      <p className="text-sm text-muted-foreground">El carrito utiliza precios de catálogo. Las ofertas y los combos se consultan por WhatsApp y se confirman por separado.</p>
       {items.length === 0 ? (
         <div className="space-y-4 rounded-xl border bg-muted/30 p-6 sm:p-10">
           <p className="text-muted-foreground">Tu carrito está vacío.</p>

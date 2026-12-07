@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCommercialRefresh } from '@/shared/commercial/useCommercial'
+import { useCallback, useEffect, useState } from 'react'
 import { getCatalogProductBySlug } from '../api/catalog.api'
 import { CatalogError } from '../api/catalog.error'
 import type { CatalogProductDetail } from '../types/catalog.types'
@@ -30,5 +31,7 @@ export function useCatalogProduct(slug: string): CatalogRequestState<CatalogProd
     return () => controller.abort()
   }, [slug, attempt])
 
-  return { ...(result.slug === slug ? result.state : { status: 'loading' as const }), retry: () => { setResult({ slug, state: { status: 'loading' } }); setAttempt((n) => n + 1) } }
+  const retry = useCallback(() => { setResult({ slug, state: { status: 'loading' } }); setAttempt(n => n + 1) }, [slug])
+  useCommercialRefresh(result.slug === slug && result.state.status === 'success' ? result.state.data : undefined, retry)
+  return { ...(result.slug === slug ? result.state : { status: 'loading' as const }), retry }
 }

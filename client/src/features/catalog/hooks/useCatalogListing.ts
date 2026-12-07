@@ -1,5 +1,5 @@
-import { rememberCatalogProducts } from '../api/merchandising-cache'
-import { useEffect, useState } from 'react'
+import { useCommercialRefresh } from '@/shared/commercial/useCommercial'
+import { useCallback, useEffect, useState } from 'react'
 import { getCatalogCategories, getCatalogProducts } from '../api/catalog.api'
 import type { CatalogCategory, CatalogProductsResponse } from '../types/catalog.types'
 import type { CatalogRequestState } from '../types/catalog-request.types'
@@ -36,7 +36,7 @@ export function useCatalogListing({ page, search, categorySlug }: CatalogFilters
     const controller = new AbortController()
     const { signal } = controller
     getCatalogProducts({ page, limit: 24, search, categorySlug }, signal).then((data) => {
-      if (!signal.aborted) { rememberCatalogProducts(data.items); setResult({ key, state: { status: 'success', data } }) }
+      if (!signal.aborted) { setResult({ key, state: { status: 'success', data } }) }
     }).catch((error: unknown) => {
       const message = getCatalogPresentationError(error)
       if (!signal.aborted && message) setResult({ key, state: { status: 'error', message } })
@@ -45,5 +45,7 @@ export function useCatalogListing({ page, search, categorySlug }: CatalogFilters
   }, [page, search, categorySlug, key, attempt])
 
   // Changed URL parameters immediately hide data belonging to an older request.
-  return { retry: () => { setResult({ key, state: { status: 'loading' } }); setAttempt((n) => n + 1) }, categories, products: result.key === key ? result.state : { status: 'loading' } }
+  const retry = useCallback(() => { setResult({ key, state: { status: 'loading' } }); setAttempt(n => n + 1) }, [key])
+  useCommercialRefresh(result.key === key && result.state.status === 'success' ? result.state.data : undefined, retry)
+  return { retry, categories, products: result.key === key ? result.state : { status: 'loading' } }
 }
