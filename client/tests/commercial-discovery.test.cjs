@@ -95,12 +95,12 @@ test('bundle schema accepts actual modes, page metadata and nullable ineligible 
 test('bundle UI shows authoritative savings once, null never becomes zero and expiry fails closed', () => {
   const { BundlePrices } = load('features/catalog/components/BundleCard')
   let value = clock.receiveCommercialData(bundles.bundleDetailSchema.parse({ ...bundle, asOf, nextPriceChangeAt: null, wholesaleIsEstimate: true }))
-  let html = renderToStaticMarkup(React.createElement(BundlePrices, { bundle: value }))
-  assert(html.includes('150')); assert(html.includes('Ahorro mayorista')); assert(html.includes('puede superar'))
+  let html = renderToStaticMarkup(React.createElement(BundlePrices, { bundle: value, detail: true }))
+  assert(html.includes('150')); assert(html.includes('Ahorrás')); assert(html.includes('puede superar'))
   value = clock.receiveCommercialData({ ...value, prices: { retail: { ...tier, eligible: false, effectivePrice: null }, wholesale: { ...tier, eligible: false, effectivePrice: null } } })
-  html = renderToStaticMarkup(React.createElement(BundlePrices, { bundle: value })); assert(!html.includes('$')); assert(html.includes('confirmación'))
+  html = renderToStaticMarkup(React.createElement(BundlePrices, { bundle: value, detail: true })); assert(!html.includes('$')); assert(html.includes('condiciones'))
   value = clock.receiveCommercialData({ ...value, endsAt: asOf })
-  html = renderToStaticMarkup(React.createElement(BundlePrices, { bundle: value })); assert(html.includes('no verificado'))
+  html = renderToStaticMarkup(React.createElement(BundlePrices, { bundle: value, detail: true })); assert(html.includes('Actualizando precio'))
 })
 test('commercial inquiry preserves explicit tier prices and composition without internal fields', () => {
   const { commercialInquiryMessage, getCommercialInquiryHref } = load('features/whatsapp/utils/whatsapp-commercial-inquiry')

@@ -509,3 +509,15 @@ Implementado en dev por confirmación del usuario; qa es su referencia de revisi
 - [x] Documentar decisiones, rollback v5/v6 y evidencia en docs/vitruno-f3b-carrito-mixto-validation.md; sin PR remoto ni Git de escritura.
 - [ ] Propietario: revisar/promover manualmente dev → qa, smoke en configuración autorizada, dispositivos físicos y hosting/Cloudflare antes de master.
 - [ ] Triar/mitigar los 27 hallazgos npm existentes, incluido critical cross-spawn; ninguno corresponde a la nueva decimal.js. Sin audit fix en esta fase.
+
+
+## Corrección integral de UX comercial posterior a F3-B — 2026-12-07
+- [x] Cards de combos compactas, CTA interno, conteo de artículos, dos columnas móviles y condición única; componentes completos solo en detalle/carrito.
+- [x] Badge real por tier y countdown destacado compartido; sin descuentos inventados ni urgencia falsa. Navegación Combos global según existencia pública compartida.
+- [x] WhatsApp breve sin composición/jerga; pago opcional y entrega obligatoria sin defaults, costo ficticio ni persistencia de preferencias.
+- [x] Verificar antes de habilitar; enlace directo sin about:blank ni GET en click, guarda síncrona, ventana efímera de 60s y cantidades agrupadas en 300ms.
+- [x] Foco/visibilidad coalescidos y refresco sin desmontar grilla, error/retry y 404; conservar stock, revisiones y sincronización entre pestañas.
+- [x] 202/202 tests, lint/build/diff check; Edge en seis anchos y Cajora local real. Informe único docs/vitruno-ajustes-ux-comercial-post-f3b-validation.md.
+- [ ] Revisión/promoción manual dev → qa; WhatsApp nativo, Android/iOS/Safari físicos y hosting antes de master. Sin Git de escritura, PR ni deploy realizados.
+
+- [x] Refinamiento visual de oferta limitada según referencia del propietario: bloque horizontal compacto con dígitos blancos sobre violeta, separadores y descuento sólido junto al precio y en galería; 202 tests/lint/build y seis anchos con Cajora local real, sin cambios comerciales.

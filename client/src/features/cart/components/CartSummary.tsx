@@ -16,6 +16,6 @@ export function CartSummary({ pricing }: { pricing: CartPricing }) {
       <p className="text-xs text-muted-foreground">{pricing.lines.length} líneas comerciales; los componentes de combos no se cobran aparte.</p>
       <CartPricingStatus pricing={pricing} />
     </div>
-    {pricing.wholesaleEnabled && <p className="text-sm leading-relaxed text-muted-foreground">¿Ya sos cliente mayorista? Escribinos por WhatsApp para identificar tu condición mayorista en Cajora.</p>}
+    {pricing.wholesaleEnabled && <p className="text-sm leading-relaxed text-muted-foreground">¿Ya sos cliente mayorista? Escribinos por WhatsApp para confirmar tu condición mayorista.</p>}
   </section>
 }

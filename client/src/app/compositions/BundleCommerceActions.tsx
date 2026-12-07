@@ -15,7 +15,6 @@ export function BundleCommerceActions({ bundle }: { bundle: Bundle }) {
   const usable = bundleIsCurrent(bundle) && bundle.stockAvailable > 0 && prices.length > 0
   return <div className="space-y-2">
     {usable ? <AddToCartButton product={toBundleCartSnapshot(bundle)} onAdded={() => trackAddToCart({ idProduct: `bundle:${bundle.idBundle}`, name: bundle.name, price: prices[0].amount })} />
-      : <CommercialInquiryLink message={commercialInquiryMessage(bundle.name, prices, bundle.components)} verify={() => bundleIsCurrent(bundle)} onContact={() => trackContact('bundle_inquiry', bundle)}>Consultar este combo por WhatsApp</CommercialInquiryLink>}
-    <p className="text-xs leading-relaxed text-muted-foreground">{bundle.mode === 'AUTO_WHOLESALE' ? 'Podés combinarlo en el carrito. Requiere alcanzar y confirmar la condición mayorista.' : 'El carrito verifica el precio aplicable y la disponibilidad antes de continuar.'}</p>
+      : <CommercialInquiryLink message={commercialInquiryMessage(bundle.name, prices, bundle.components)} verify={() => bundleIsCurrent(bundle)} onContact={() => trackContact('bundle_inquiry', bundle)}>Consultar combo</CommercialInquiryLink>}
   </div>
 }

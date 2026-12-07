@@ -19,6 +19,7 @@ function parseInput(input: AddCartItemInput) {
 const selectorKey = (selector: string | number) => typeof selector === 'number' ? `PRODUCT:${selector}` : selector
 export type CartStore = {
   items: CartItem[]; physicalProducts: Record<number, ProductCartSnapshot>; verifiedPolicy: WholesalePolicy | null
+  verifiedAt: number; verifiedSelectionRevision: number
   verification: CartVerification; commerceRevision: number; selectionRevision: number; attempt: number
   addItem: (input: AddCartItemInput) => void; reconcileItem: (input: AddCartItemInput) => void
   incrementItem: (key: string | number) => void; decrementItem: (key: string | number) => void; removeItem: (key: string | number) => void
@@ -26,7 +27,7 @@ export type CartStore = {
   applyVerification: (revision: number, sources: VerifiedCartSources) => void
 }
 export const useCartStore = create<CartStore>()(persist((set, get) => ({
-  items: [], physicalProducts: {}, verifiedPolicy: null, verification: { ...pending, status: 'idle' }, commerceRevision: 0, selectionRevision: 0, attempt: 0,
+  items: [], physicalProducts: {}, verifiedPolicy: null, verifiedAt: -Infinity, verifiedSelectionRevision: -1, verification: { ...pending, status: 'idle' }, commerceRevision: 0, selectionRevision: 0, attempt: 0,
   addItem(input) {
     const parsed = parseInput(input)
     if (!parsed.success || !isCartItemInStock(parsed.data)) return
@@ -93,7 +94,7 @@ export const useCartStore = create<CartStore>()(persist((set, get) => ({
       if (previous && cartSourceFingerprint([{ ...previous, quantity: 1 }]) !== cartSourceFingerprint([{ ...product, quantity: 1 }])) changes.push(`${product.name}: cambió el precio, la unidad o el stock de un producto físico.`)
     }
     if (get().verifiedPolicy && JSON.stringify(get().verifiedPolicy) !== JSON.stringify(sources.policy)) changes.push('Cambió la condición mayorista vigente.')
-    set({ items, physicalProducts: sources.products, verifiedPolicy: sources.policy,
+    set({ items, physicalProducts: sources.products, verifiedPolicy: sources.policy, verifiedAt: performance.now(), verifiedSelectionRevision: get().selectionRevision,
       verification: { status: sources.failedKeys.length ? 'error' : 'success', failedKeys: sources.failedKeys, changes: [...new Set(changes)], reviewRequired: changes.length > 0 },
     })
   },

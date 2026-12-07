@@ -94,7 +94,7 @@ test('WhatsApp receives final retail/wholesale amounts without deciding eligibil
     const result = pricing([{...item,quantity}],policy)
     const items = result.lines.map(({item,unitPrice,lineTotal})=>({name:item.name,quantity:item.quantity,unitPrice,lineTotal}))
     const message = build(items,result.effectivePricingType)
-    assert(message.includes(quantity===1?'Tipo: propuesta minorista estimada':'Tipo: propuesta mayorista estimada'))
+    assert(!/Tipo:|estimada|Cajora/.test(message)); assert(message.includes('Total:'))
     assert(message.includes(formatCurrency(result.effectiveSubtotal)))
     assert(message.includes(formatCurrency(result.lines[0].unitPrice)))
     assert(!message.includes('cumple el mínimo'))

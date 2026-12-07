@@ -142,7 +142,7 @@ test('checkout message and summary use the same recalculated lines after policy/
     const message=buildWhatsAppCheckoutMessage(items,result.effectivePricingType)
     const {formatCurrency}=load('shared/utils/format-currency')
     assert(message.includes(formatCurrency(result.effectiveSubtotal)))
-    assert(message.includes(result.effectivePricingType==='WHOLESALE'?'propuesta mayorista estimada':'propuesta minorista estimada'))
+    assert(!/propuesta|estimada|Cajora/.test(message)); assert(message.includes('Total:'))
   }
 })
 

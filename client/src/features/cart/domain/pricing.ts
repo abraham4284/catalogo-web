@@ -59,7 +59,7 @@ export function calculateCartPricing(items: readonly CartItem[], policy?: Wholes
       const price = item.prices[tier]
       if (price.eligible && hasValidWholesalePrice(price.effectivePrice)) baseUnitPrice = unitPrice = price.effectivePrice
       else reasons.push(tier === 'retail' && item.mode === 'AUTO_WHOLESALE' ? 'Requiere condición mayorista; combiná productos para alcanzar el requisito o consultanos.' : 'Este combo no tiene precio confirmado para la condición de esta propuesta.')
-      if (price.reason === 'CUSTOMER_QUALIFICATION_REQUIRED') warnings.add('La condición mayorista es estimada y debe confirmarse en Cajora.')
+      if (price.reason === 'CUSTOMER_QUALIFICATION_REQUIRED') warnings.add('La condición mayorista es estimada y debe confirmarse por WhatsApp.')
       if (price.warnings?.includes('AUTO_RETAIL_ABOVE_WHOLESALE')) warnings.add('Un combo puede superar el precio mayorista de sus componentes por separado.')
       if (item.components.some(c => products[c.idProduct]?.unitType !== 'UNIT')) reasons.push('Cambió la unidad de un componente del combo; revisá su composición.')
       try { savings = commercialLine(price.savings ?? 0, item.quantity) } catch { reasons.push('El ahorro no puede representarse con seguridad.') }
