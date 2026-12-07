@@ -6,7 +6,7 @@ import { calculateCartItemCount } from '../domain/cart'
 import { CartItemRow } from './CartItemRow'
 import { formatCurrency } from '@/shared/utils/format-currency'
 
-export function CartPreview({ onNavigate, pricing }: { onNavigate: () => void; pricing: CartPricing }) {
+export function CartPreview({ onNavigate, onContinueShopping, pricing }: { onNavigate: () => void; onContinueShopping: () => void; pricing: CartPricing }) {
   const items = useCartStore((state) => state.items)
   if (items.length === 0) {
     return (
@@ -27,7 +27,8 @@ export function CartPreview({ onNavigate, pricing }: { onNavigate: () => void; p
         <p className="text-xs text-muted-foreground">{pricing.lines.length} líneas comerciales; los componentes de combos no se cobran aparte.</p>
       <CartPricingStatus pricing={pricing} variant="compact" />
       </div>
-      <Link to="/carrito" onClick={onNavigate} className="block min-h-11 rounded-md bg-primary px-4 py-3 text-center font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4">Ver carrito completo</Link>
+      <button type="button" onClick={onContinueShopping} className="min-h-11 w-full rounded-lg border px-4 py-3 text-center font-medium focus-visible:outline-2 focus-visible:outline-ring">Seguir comprando</button>
+      <Link to="/carrito" onClick={onNavigate} className="block min-h-11 rounded-md bg-primary px-4 py-3 text-center font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4">Continuar compra</Link>
     </div>
   )
 }

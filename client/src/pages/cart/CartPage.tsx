@@ -1,3 +1,4 @@
+import { CheckoutPreferencesFields } from './CheckoutPreferencesFields'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CheckoutPreferences } from '@/features/whatsapp/types/whatsapp.types'
 import { cartVerificationIsFresh } from '@/app/compositions/prepare-cart-whatsapp'
@@ -32,36 +33,34 @@ function CartContent() {
     if (current.canQuote) trackInitiateCheckout(current.lines.map(({ item, unitPrice }) => ({ idProduct: item.kind === 'BUNDLE' ? `bundle:${item.idBundle}` : item.idProduct, quantity: item.quantity, price: unitPrice! })))
   }
   return <div className="space-y-8">
-    <h1 className="text-3xl font-semibold">Carrito</h1>
-    <p className="text-sm text-muted-foreground">Productos y combos en un solo pedido. Confirmá la disponibilidad y coordiná tu compra por WhatsApp.</p>
+    <h1 className="text-3xl font-semibold">Finalizar compra</h1>
+    <p className="text-sm text-muted-foreground">Revisá tus productos, elegí entrega y pago, y continuá por WhatsApp.</p>
     {!items.length ? <div className="space-y-4 rounded-xl border bg-muted/30 p-6"><p>Tu carrito está vacío.</p><Link to="/productos" className="inline-flex min-h-11 items-center underline">Ver productos</Link><Link to="/combos" className="ml-5 inline-flex min-h-11 items-center underline">Ver combos</Link></div>
       : <>
-        <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <ul className="min-w-0 space-y-4">{pricing.lines.map(({ key, ...line }) => <CartItemRow key={key} {...line} pricingType={pricing.effectivePricingType} verificationFailed={verification.failedKeys.includes(key)} />)}</ul>
-          <div className="min-w-0 space-y-6 self-start">
-            <CartSummary pricing={pricing} />
+        <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1.8fr)_minmax(300px,1fr)]">
+          <div className="min-w-0 space-y-6">
+            <section aria-labelledby="cart-selection" className="min-w-0 space-y-5 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="cart-selection" className="text-lg font-semibold">Tu selección</h2><Link to="/productos" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">Seguir comprando</Link></div>
+              <ul className="min-w-0 divide-y">{pricing.lines.map(({ key, ...line }) => <CartItemRow key={key} {...line} pricingType={pricing.effectivePricingType} verificationFailed={verification.failedKeys.includes(key)} />)}</ul>
+              <div className="flex flex-wrap items-center justify-between gap-3"><Link to="/combos" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">Ver combos</Link><button type="button" onClick={clearCart} className="min-h-11 text-sm underline underline-offset-4">Vaciar carrito</button></div>
+            </section>
+            <CheckoutPreferencesFields preferences={preferences} onChange={setPreferences} />
+          </div>
+          <div className="min-w-0 self-start lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:rounded-2xl">
+            <CartSummary pricing={pricing} delivery={preferences.delivery}>
             {pricing.warnings.length > 0 && <ul className="space-y-2 rounded-lg border p-4 text-sm">{pricing.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
             {verification.changes.length > 0 && <section aria-label="Cambios en la propuesta" className="space-y-3 rounded-lg border p-4 text-sm"><ul>{verification.changes.map(change => <li key={change}>{change}</li>)}</ul>{verification.reviewRequired && <button type="button" className="min-h-11 underline" onClick={acknowledge}>Revisé los cambios de la propuesta</button>}</section>}
-            <section aria-label="Preferencias del pedido" className="space-y-5 rounded-xl border p-4">
-              <fieldset className="space-y-2"><legend className="font-medium">¿Cómo preferís pagar?</legend><p className="text-xs text-muted-foreground">Opcional</p>
-                {(['Efectivo', 'Transferencia'] as const).map(payment => <label key={payment} className="flex min-h-11 items-center gap-3"><input type="radio" name="payment" checked={preferences.payment === payment} onChange={() => setPreferences(p => ({ ...p, payment }))} />{payment}</label>)}
-                {preferences.payment && <button type="button" className="min-h-11 text-sm underline" onClick={() => setPreferences(p => ({ ...p, payment: undefined }))}>Sin preferencia de pago</button>}
-              </fieldset>
-              <fieldset className="space-y-2" aria-describedby="delivery-help"><legend className="font-medium">¿Cómo querés recibir tu pedido?</legend>
-                {(['Retiro en el local', 'Envío a domicilio'] as const).map(delivery => <label key={delivery} className="flex min-h-11 items-center gap-3"><input type="radio" name="delivery" required checked={preferences.delivery === delivery} onChange={() => setPreferences(p => ({ ...p, delivery }))} />{delivery}</label>)}
-                <p id="delivery-help" className="text-xs text-muted-foreground">{preferences.delivery === 'Envío a domicilio' ? 'El costo del envío se confirma por WhatsApp' : !preferences.delivery ? 'Elegí una modalidad de entrega para finalizar.' : 'Coordinamos el retiro por WhatsApp.'}</p>
-              </fieldset>
-            </section>
             {ready ? <WhatsAppCheckoutLink prepared={prepared} onStale={retry} onCheckout={trackCheckout} />
-              : <div className="space-y-3 rounded-xl border bg-muted/30 p-5"><button type="button" disabled className="min-h-11 rounded-lg bg-primary px-5 py-3 text-primary-foreground opacity-50">Finalizar compra por WhatsApp</button>
+              : <div className="space-y-3 border-t pt-5"><button type="button" disabled className="min-h-12 w-full rounded-lg bg-primary px-5 py-3 text-primary-foreground opacity-50">Finalizar por WhatsApp</button>
                 <p role="status" className="text-sm">{verification.status === 'loading' ? 'Verificando precio, componentes y disponibilidad…' : verification.reviewRequired ? 'Revisá los cambios de la propuesta antes de continuar.' : 'La propuesta todavía no es cotizable por completo. Revisá las condiciones y las líneas indicadas.'}</p>
                 {verification.status === 'error' && <button type="button" className="min-h-11 underline" onClick={retry}>Reintentar verificación</button>}
                 {verification.status !== 'loading' && pricing.blockingReasons.length > 0 && <ul className="space-y-2 text-sm">{pricing.blockingReasons.map(reason => <li key={reason}>{reason}</li>)}</ul>}
                 <Link to="/contacto" className="inline-flex min-h-11 items-center underline">Consultar condiciones y disponibilidad</Link>
               </div>}
+            </CartSummary>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-6"><Link to="/productos" className="min-h-11 py-3 underline">Seguir viendo productos</Link><Link to="/combos" className="min-h-11 py-3 underline">Ver combos</Link><button type="button" onClick={clearCart} className="min-h-11 py-3 text-sm underline">Vaciar carrito</button></div>
+
       </>}
   </div>
 }
