@@ -8,6 +8,7 @@ const notifications = []
 const contactEvents = []
 let homeState = { status: 'success', data: { categories: [], products: { items: [] }, heroLoading: false } }
 function load(name){
+ if(name==='app/compositions/BundleCommerceActions')return{BundleCommerceActions:()=>null}
  const base=path.resolve(root,name)
  if(name==='config/env')return{getWhatsAppNumber:()=>whatsappNumber}
  if(name==='features/analytics')return{trackContact:source=>contactEvents.push(source)}

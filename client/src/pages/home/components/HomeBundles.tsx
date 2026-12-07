@@ -1,3 +1,4 @@
+import { BundleCommerceActions } from '@/app/compositions/BundleCommerceActions'
 import { Link } from 'react-router-dom'
 import { useBundles } from '@/features/catalog/hooks/useBundles'
 import { BundleGrid } from '@/features/catalog/components/BundleCard'
@@ -10,6 +11,6 @@ export function HomeBundles() {
   return <section aria-labelledby="home-bundles" className="space-y-5 border-t pt-8">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="home-bundles" className="text-2xl font-semibold">Combos para descubrir</h2><Link to="/combos" className="inline-flex min-h-11 items-center underline">Ver todos los combos</Link></div>
     <p className="text-sm text-muted-foreground">Combinaciones seleccionadas. Consultá precio, condiciones y disponibilidad por WhatsApp.</p>
-    <BundleGrid items={state.data.items} />
+    <BundleGrid items={state.data.items} renderActions={bundle => <BundleCommerceActions bundle={bundle} />} />
   </section>
 }

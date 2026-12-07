@@ -1,4 +1,4 @@
-import { moneyLineCents, sumCents } from '@/shared/utils/money'
+import { commercialLine, commercialSum } from '@/shared/utils/commercial-money'
 import { useAnalyticsConsent } from './consent'
 
 type PixelCall = [command: string, ...args: unknown[]]
@@ -66,7 +66,7 @@ export function trackPageView(pathname: string) {
     call('track', 'PageView')
   }
 }
-export type AnalyticsProduct = { idProduct: number; name: string; price: number }
+export type AnalyticsProduct = { idProduct: number | string; name: string; price: number }
 function productPayload(product: AnalyticsProduct) {
   return { content_ids: [String(product.idProduct)], content_name: product.name,
     content_type: 'product', contents: [{ id: String(product.idProduct), quantity: 1 }], value: product.price, currency: 'ARS' }
@@ -77,14 +77,13 @@ export function trackViewContent(product: AnalyticsProduct, pathname: string) {
   if (viewed !== key && initMetaPixel()) { viewed = key; track('ViewContent', productPayload(product)) }
 }
 export function trackAddToCart(product: AnalyticsProduct) { track('AddToCart', productPayload(product)) }
-export function trackInitiateCheckout(items: readonly { idProduct: number; quantity: number; price: number }[]) {
+export function trackInitiateCheckout(items: readonly { idProduct: number | string; quantity: number; price: number }[]) {
   track('InitiateCheckout', { content_ids: items.map((item) => String(item.idProduct)),
     contents: items.map((item) => ({ id: String(item.idProduct), quantity: item.quantity })),
     num_items: items.reduce((n, item) => n + item.quantity, 0),
-    value: sumCents(items.map(item => moneyLineCents(item.price, item.quantity))) / 100, currency: 'ARS' })
+    value: commercialSum(items.map(item => commercialLine(item.price, item.quantity))), currency: 'ARS' })
 }
-export function trackContact(source: 'contact_page' | 'product_inquiry', product?: { idProduct: number; name: string; availabilityStatus: string }) {
-  track('Contact', { source, ...(source === 'product_inquiry' && product ? {
-    content_ids: [String(product.idProduct)], content_name: product.name, availability_status: product.availabilityStatus,
-  } : {}) })
+export function trackContact(source: 'contact_page' | 'product_inquiry' | 'bundle_inquiry', item?: { idProduct?: number; idBundle?: number; name: string; availabilityStatus: string }) {
+  const id = source === 'bundle_inquiry' && item?.idBundle !== undefined ? `bundle:${item.idBundle}` : item?.idProduct !== undefined ? String(item.idProduct) : undefined
+  track('Contact', { source, ...(source !== 'contact_page' && item && id ? { content_ids: [id], content_name: item.name, availability_status: item.availabilityStatus } : {}) })
 }

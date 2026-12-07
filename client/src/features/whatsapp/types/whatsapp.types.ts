@@ -1,4 +1,6 @@
 export type WhatsAppCheckoutItem = {
+  kind?: 'PRODUCT' | 'BUNDLE'
+  components?: readonly { name: string; quantity: number }[]
   name: string
   unitPrice: number
   lineTotal: number

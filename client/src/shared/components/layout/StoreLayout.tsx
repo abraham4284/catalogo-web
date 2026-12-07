@@ -5,7 +5,7 @@ import { AnnouncementBar } from './AnnouncementBar'
 
 type StoreLayoutProps = {
   cartCount: number
-  cartTotal: number
+  cartTotal: number | null
   cartOpen: boolean
   menuOpen: boolean
   onOpenCart: (trigger: HTMLElement) => void

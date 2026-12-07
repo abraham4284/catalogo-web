@@ -493,5 +493,19 @@ Implementado en dev por confirmación del usuario; qa es su referencia de revisi
 - [x] Conservar dominio/persistencia v5, AMOUNT/QUANTITY, encargos 30/70 y medición; solo aviso de transición en CartPage. Sin nuevas dependencias ni datos/hosting/backend modificados.
 - [x] 11 pruebas nuevas focalizadas y suite 173/173; lint/build correctos. Smoke fixtures 320/375/390/768/1440 y API/UI real local 375/1440; expiración producto/combo con 503 y retry comprobada.
 - [ ] Verificar Cloudflare/headers y fallback SPA productivos, Android/iOS/Safari físicos y red móvil al promover manualmente; no acreditados por pruebas locales.
-- [ ] F3-B: carrito PRODUCT/BUNDLE, migración, integración de promociones, Decimal.js, revalidación conjunta y WhatsApp/checkout unificados. Fuera de F3-A.
+- [x] F3-B: carrito PRODUCT/BUNDLE, migración, promociones, Decimal.js y WhatsApp unificado completados en la sección F3-B; se mantiene fuera del alcance histórico F3-A.
 - [x] Evidencias, PASS/PENDIENTE y límites en docs/vitruno-f3a-combos-promociones-validation.md. Sin commits, PR ni promoción automática.
+
+
+## F3-B — Carrito mixto, precios efectivos y WhatsApp unificado — 2026-12-07
+- [x] Cart v6 PRODUCT/BUNDLE con namespace kind:ID, migración v3/v4/v5, recuperación parcial de referencias y confianza comercial solo en memoria.
+- [x] Motor Decimal precision60/ROUND_HALF_UP; demanda física agregada, AMOUNT por maestros wholesale y QUANTITY solo UNIT, sin doble descuento/cobro de componentes.
+- [x] AUTO_WHOLESALE provisional, null sin cero inventado y bloqueo de propuestas parciales, disponibilidad insuficiente o datos no verificables.
+- [x] Revalidación global y antes de WhatsApp con GET públicos, componentes distintos seleccionados, pool acotado/dedupe, cancelación y rechazo de respuestas obsoletas.
+- [x] Vigencia/foco/visibilidad, cambios con revisión explícita, dos pestañas sin eco, cantidades sin requests por pulsación y header/SideCart/CartPage consistentes.
+- [x] Agregar productos ofertados y combos utilizables; retirar transición F3-A. WhatsApp unificado con popup/fallback seguro, composición informativa y condición estimada.
+- [x] Consentimiento/Pixel preservados: AddToCart real, Contact y namespace bundle, InitiateCheckout solo al abrir consulta verificada, sin Purchase.
+- [x] 193/193 pruebas completas, 39/39 focalizadas, lint/build y diff check correctos. Smoke cinco anchos/dos pestañas con fixtures; API/UI local real375/1440, candidato83500 y total82755.
+- [x] Documentar decisiones, rollback v5/v6 y evidencia en docs/vitruno-f3b-carrito-mixto-validation.md; sin PR remoto ni Git de escritura.
+- [ ] Propietario: revisar/promover manualmente dev → qa, smoke en configuración autorizada, dispositivos físicos y hosting/Cloudflare antes de master.
+- [ ] Triar/mitigar los 27 hallazgos npm existentes, incluido critical cross-spawn; ninguno corresponde a la nueva decimal.js. Sin audit fix en esta fase.

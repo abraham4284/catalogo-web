@@ -1,13 +1,14 @@
+import { BundleCommerceActions } from '@/app/compositions/BundleCommerceActions'
 import { bundleIsCurrent } from '@/features/catalog/utils/bundle-validity'
 import { Link, useParams } from 'react-router-dom'
 import { useBundle } from '@/features/catalog/hooks/useBundles'
 import { bundleSlugSchema, type Bundle } from '@/features/catalog/schemas/bundle.schemas'
 import { BundleImage, BundlePrices } from '@/features/catalog/components/BundleCard'
-import { useCatalogPricing, CatalogErrorState } from '@/features/catalog'
+import { CatalogErrorState } from '@/features/catalog'
 import { ProductImage } from '@/shared/components/media/ProductImage'
 import { useCommercialTick } from '@/shared/commercial/useCommercial'
-import { CommercialInquiryLink } from '@/features/whatsapp/components/CommercialInquiryLink'
-import { commercialInquiryMessage, type InquiryPrice } from '@/features/whatsapp/utils/whatsapp-commercial-inquiry'
+
+
 import { Seo } from '@/shared/components/seo/Seo'
 import { buildCanonical, getSeoImageUrl, DEFAULT_OG_IMAGE, normalizeSeoText } from '@/shared/seo/seo'
 
@@ -18,10 +19,6 @@ const modeCopy = {
 }
 function BundleContent({ bundle }: { bundle: Bundle }) {
   useCommercialTick()
-  const policy = useCatalogPricing()
-  const prices: InquiryPrice[] = []
-  if (bundle.prices.retail.eligible && bundle.prices.retail.effectivePrice !== null) prices.push({ label: 'Minorista', amount: bundle.prices.retail.effectivePrice })
-  if (policy?.wholesaleEnabled && bundle.prices.wholesale.eligible && bundle.prices.wholesale.effectivePrice !== null) prices.push({ label: 'Mayorista', amount: bundle.prices.wholesale.effectivePrice })
   return <>
     <Seo metadata={{ title: `${bundle.name} | Combos VITRUNO`, description: normalizeSeoText(bundle.description || `Consultá por ${bundle.name} y confirmá precio, condiciones y disponibilidad.`, 180), canonical: buildCanonical(`/combos/${bundle.slug}`), robots: 'index,follow', ogImage: getSeoImageUrl(bundle.imageUrl) ?? DEFAULT_OG_IMAGE, imageAlt: bundle.name }} />
     <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-2 text-sm"><Link className="min-h-11 py-3 underline" to="/">Inicio</Link> / <Link className="min-h-11 py-3 underline" to="/combos">Combos</Link> / <span className="min-w-0 break-words">{bundle.name}</span></nav>
@@ -33,9 +30,9 @@ function BundleContent({ bundle }: { bundle: Bundle }) {
         <p className="font-medium">{bundle.stockAvailable === 0 ? 'Agotado' : 'Disponibilidad estimada'}</p>
         <p className="text-sm text-muted-foreground">La disponibilidad es una estimación. No reserva ni garantiza stock conjunto con otros productos; confirmamos la entrega por WhatsApp.</p>
         {(bundle.startsAt || bundle.endsAt) && <p className="text-sm">Vigencia{bundle.startsAt ? ` desde ${new Date(bundle.startsAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}` : ''}{bundle.endsAt ? ` hasta ${new Date(bundle.endsAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}` : ''} (hora Argentina).</p>}
-        {bundle.stockAvailable > 0 && bundleIsCurrent(bundle) && prices.length > 0 && <CommercialInquiryLink verify={() => bundleIsCurrent(bundle) && bundle.stockAvailable > 0} message={commercialInquiryMessage(bundle.name, prices, bundle.components)}>Consultar este combo por WhatsApp</CommercialInquiryLink>}
+        <BundleCommerceActions bundle={bundle} />
         {!bundleIsCurrent(bundle) && <button type="button" className="min-h-11 underline" onClick={() => window.dispatchEvent(new Event('commercial-revalidate'))}>Actualizar precios del combo</button>}
-        <p className="text-xs text-muted-foreground">Precio y disponibilidad sujetos a confirmación. Los combos se consultan por separado del carrito de productos.</p>
+        <p className="text-xs text-muted-foreground">Precio y disponibilidad sujetos a confirmación. Podés combinar productos y combos en una sola propuesta.</p>
       </div>
     </div>
     <section className="space-y-4"><h2 className="text-2xl font-semibold">Qué incluye</h2><ul className="divide-y">{bundle.components.map(component => <li key={component.idProduct}><Link to={`/productos/${component.slug}`} className="flex min-w-0 items-center gap-4 py-4 focus-visible:outline-2 focus-visible:outline-ring"><div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted"><ProductImage src={component.imageUrl} alt="" /></div><span className="min-w-0 break-words">{component.quantity} × {component.name}</span></Link></li>)}</ul></section>

@@ -19,12 +19,13 @@ export function CartPreview({ onNavigate, pricing }: { onNavigate: () => void; p
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">Podés ajustar tu selección. En el carrito completo verificamos precio y disponibilidad antes de continuar.</p>
-      <ul>{pricing.lines.map(({ item, unitPrice, lineTotal }) => <CartItemRow unitPrice={unitPrice} lineTotal={lineTotal} pricingType={pricing.effectivePricingType} key={item.idProduct} item={item} idPrefix="preview-product" onNavigate={onNavigate} />)}</ul>
+      <ul>{pricing.lines.map(({ item, unitPrice, lineTotal, baseUnitPrice, promotionApplied, savings }) => <CartItemRow baseUnitPrice={baseUnitPrice} promotionApplied={promotionApplied} savings={savings} unitPrice={unitPrice} lineTotal={lineTotal} pricingType={pricing.effectivePricingType} key={item.kind === 'BUNDLE' ? `BUNDLE:${item.idBundle}` : `PRODUCT:${item.idProduct}`} item={item} idPrefix="preview-product" onNavigate={onNavigate} />)}</ul>
       <div aria-live="polite" className="space-y-2 border-t pt-5">
-        <p>Unidades: {calculateCartItemCount(items)}</p>
+        <p>Unidades comerciales: {calculateCartItemCount(items)}</p>
         <CartPricingLabel pricingType={pricing.effectivePricingType} />
-        <p className="text-xl font-semibold">{pricing.effectivePricingType === 'WHOLESALE' ? 'Total mayorista' : 'Total actual'}: {formatCurrency(pricing.effectiveSubtotal)}</p>
-        <CartPricingStatus pricing={pricing} variant="compact" />
+        <p className="text-xl font-semibold">{pricing.effectivePricingType === 'WHOLESALE' ? 'Total mayorista' : 'Total actual'}: {pricing.effectiveSubtotal === null ? 'Pendiente de verificación' : formatCurrency(pricing.effectiveSubtotal)}</p>
+        <p className="text-xs text-muted-foreground">{pricing.lines.length} líneas comerciales; los componentes de combos no se cobran aparte.</p>
+      <CartPricingStatus pricing={pricing} variant="compact" />
       </div>
       <Link to="/carrito" onClick={onNavigate} className="block min-h-11 rounded-md bg-primary px-4 py-3 text-center font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4">Ver carrito completo</Link>
     </div>

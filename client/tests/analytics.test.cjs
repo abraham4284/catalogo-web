@@ -8,11 +8,16 @@ test('checkout uses quantities and total, revocation stops further events',()=>{
 
 test('retail product values and effective checkout totals stay separate',()=>{
  const r=runtime('1234567890','accepted'),{calculateCartPricing:calc}=r.load('features/cart/domain/pricing');
- const item={idProduct:1,name:'Uno',priceSale:40000,priceWholesale:25000,quantity:2};
+ const item={kind:'PRODUCT',unitType:'UNIT',idProduct:1,name:'Uno',priceSale:40000,priceWholesale:25000,quantity:2};
  r.trackViewContent({idProduct:1,name:'Uno',price:item.priceSale},'/productos/uno');r.trackAddToCart({idProduct:1,name:'Uno',price:item.priceSale});
  for(const enabled of [false,true]){const p=calc([item],{wholesaleEnabled:enabled,wholesaleQualificationType:'AMOUNT',wholesaleMinimumQuantity:null,wholesaleMinimumAmount:50000});r.trackInitiateCheckout(p.lines.map(({item,unitPrice})=>({idProduct:item.idProduct,quantity:item.quantity,price:unitPrice})))}
  assert.equal(r.window.fbq.queue.find(x=>x[1]==='ViewContent')[2].value,40000);
  assert.equal(r.window.fbq.queue.find(x=>x[1]==='AddToCart')[2].value,40000);
  assert.deepEqual(r.window.fbq.queue.filter(x=>x[1]==='InitiateCheckout').map(x=>x[2].value),[80000,50000]);
  assert(!r.window.fbq.queue.some(x=>x[1]==='Purchase'));
+});
+
+test('bundle analytics use namespaced IDs and contact never implies Purchase',()=>{
+ const r=runtime('1234567890','accepted');r.trackAddToCart({idProduct:'bundle:1',name:'Combo',price:25});r.trackContact('bundle_inquiry',{idBundle:1,name:'Combo',availabilityStatus:'out_of_stock'});r.trackInitiateCheckout([{idProduct:1,quantity:1,price:8},{idProduct:'bundle:1',quantity:1,price:25}]);
+ const calls=r.window.fbq.queue;assert.equal(calls.find(e=>e[1]==='AddToCart')[2].content_ids[0],'bundle:1');assert.equal(calls.find(e=>e[1]==='Contact')[2].content_ids[0],'bundle:1');assert.deepEqual(calls.find(e=>e[1]==='InitiateCheckout')[2].content_ids,['1','bundle:1']);assert.equal(calls.find(e=>e[1]==='InitiateCheckout')[2].value,33);assert(!calls.some(e=>e[1]==='Purchase'));
 });

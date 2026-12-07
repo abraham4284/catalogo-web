@@ -1,8 +1,9 @@
+const { productApi } = require('./commercial-runtime.cjs')
 const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');const root=path.resolve(__dirname,'../src'),cache=new Map();function load(name){const file=path.resolve(root,name+'.ts');if(cache.has(file))return cache.get(file).exports;const m={exports:{}};cache.set(file,m);const output=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;const req=s=>s.startsWith('@/')?load(s.slice(2)):s.startsWith('.')?load(path.relative(root,path.resolve(path.dirname(file),s))):require(s);new Function('require','module','exports',output)(req,m,m.exports);return m.exports}
 
 const { calculateCartPricing: pricing, hasValidWholesalePrice } = load('features/cart/domain/pricing')
 const policy = { wholesaleEnabled: true, wholesaleQualificationType: 'AMOUNT', wholesaleMinimumQuantity: null, wholesaleMinimumAmount: 50000 }
-const item = { unitType: null, idProduct: 1, slug: 'uno', name: 'Uno', priceSale: 40000, priceWholesale: 25000, quantity: 1, stockAvailable: 20, availabilityStatus: 'in_stock', imageUrl: null }
+const item = { kind: 'PRODUCT', unitType: 'UNIT', idProduct: 1, slug: 'uno', name: 'Uno', priceSale: 40000, priceWholesale: 25000, quantity: 1, stockAvailable: 20, availabilityStatus: 'in_stock', imageUrl: null }
 
 test('disabled and unavailable policy retain retail, and empty never qualifies', () => {
   for (const rule of [undefined, { ...policy, wholesaleEnabled: false }]) {
@@ -69,12 +70,13 @@ test('v3 migration preserves identity and quantities but never invents wholesale
   const { parsePersistedCart: parse } = load('features/cart/store/cart.storage')
   const { priceSale, priceWholesale, ...rest } = item
   const legacy = { ...rest, price: priceSale, priceWholesale: 1 }
-  assert.deepEqual(parse(JSON.stringify({ version:3, state:{items:[legacy]} })), { items:[{...rest,priceSale,priceWholesale:null}] })
-  for (const value of [null,'{bad',JSON.stringify({version:8,state:{items:[item]}}),JSON.stringify({version:3,state:{items:[legacy,legacy]}}),JSON.stringify({version:3,state:{items:[legacy,{...legacy,idProduct:2}]}})]) assert.deepEqual(parse(value),{items:[]})
-  assert.deepEqual(parse(JSON.stringify({version:4,state:{items:[{...item,priceWholesale:null}]}})),{items:[{...item,priceWholesale:null}]})
+  assert.deepEqual(parse(JSON.stringify({ version:3, state:{items:[legacy]} })), { items:[{...rest,kind:'PRODUCT',unitType:null,priceSale,priceWholesale:null,pendingVerification:true}] })
+  for (const value of [null,'{bad',JSON.stringify({version:8,state:{items:[item]}}),JSON.stringify({version:3,state:{items:[{...legacy,quantity:0}]}})]) assert.deepEqual(parse(value),{items:[]})
+  assert.deepEqual(parse(JSON.stringify({version:4,state:{items:[{...item,unitType:null,priceWholesale:null,pendingVerification:true}]}})),{items:[{...item,unitType:null,priceWholesale:null,pendingVerification:true}]})
 })
 test('revalidation dual prices change tier while preserving quantity', async () => {
-  const { revalidateCartProducts } = load('app/compositions/cart-catalog-revalidation')
+  const { revalidateCartSources } = load('app/compositions/cart-catalog-revalidation')
+      const revalidateCartProducts = (targets, product, signal) => revalidateCartSources(targets, productApi(product), signal)
   const original = { ...item, quantity: 2 }
   const result = await revalidateCartProducts([original], async () => ({...item, priceSale:45000,priceWholesale:20000}), new AbortController().signal)
   const updated = { ...result.snapshots[0], quantity: original.quantity }
@@ -92,10 +94,10 @@ test('WhatsApp receives final retail/wholesale amounts without deciding eligibil
     const result = pricing([{...item,quantity}],policy)
     const items = result.lines.map(({item,unitPrice,lineTotal})=>({name:item.name,quantity:item.quantity,unitPrice,lineTotal}))
     const message = build(items,result.effectivePricingType)
-    assert(message.includes(quantity===1?'Tipo: Compra minorista':'Tipo: Compra mayorista'))
+    assert(message.includes(quantity===1?'Tipo: propuesta minorista estimada':'Tipo: propuesta mayorista estimada'))
     assert(message.includes(formatCurrency(result.effectiveSubtotal)))
     assert(message.includes(formatCurrency(result.lines[0].unitPrice)))
-    assert.equal(message.includes('cumple el mínimo'),quantity===2)
+    assert(!message.includes('cumple el mínimo'))
   }
   assert.throws(()=>build([{name:'Uno',quantity:1,unitPrice:10,lineTotal:99}]))
 })

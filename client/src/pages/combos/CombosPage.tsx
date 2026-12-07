@@ -1,3 +1,4 @@
+import { BundleCommerceActions } from '@/app/compositions/BundleCommerceActions'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useBundles } from '@/features/catalog/hooks/useBundles'
 import { BundleGrid } from '@/features/catalog/components/BundleCard'
@@ -21,7 +22,7 @@ export function CombosPage() {
     {state.status === 'loading' && <p role="status" className="min-h-72">Consultando combos y precios vigentes…</p>}
     {state.status === 'error' && <CatalogErrorState onRetry={state.retry} message={state.message} />}
     {state.status === 'success' && <>
-      {state.data.items.length ? <BundleGrid items={state.data.items} /> : <p>No encontramos combos para esta búsqueda.</p>}
+      {state.data.items.length ? <BundleGrid items={state.data.items} renderActions={bundle => <BundleCommerceActions bundle={bundle} />} /> : <p>No encontramos combos para esta búsqueda.</p>}
       {state.data.pagination.totalPages > 1 && <nav aria-label="Paginación de combos" className="flex flex-wrap justify-center gap-5">
         {page > 1 && <Link className="min-h-11 py-3 underline" to={href(page - 1)}>Anterior</Link>}
         <span className="py-3">Página {state.data.pagination.page} de {state.data.pagination.totalPages}</span>

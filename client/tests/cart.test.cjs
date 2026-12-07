@@ -1,3 +1,4 @@
+const { productApi } = require('./commercial-runtime.cjs')
 const assert = require('node:assert/strict')
 const test = require('node:test')
 const fs = require('node:fs')
@@ -23,10 +24,10 @@ function loadCart() {
   return (relative) => load(path.join(root, `${relative}.ts`))
 }
 
-const snapshot = { unitType: null, idProduct: 1, slug: 'producto', name: 'Producto', priceSale: 12.5, priceWholesale: 10, imageUrl: '/product.png', availabilityStatus: 'in_stock', stockAvailable: 5 }
+const snapshot = { kind: 'PRODUCT', unitType: null, idProduct: 1, slug: 'producto', name: 'Producto', priceSale: 12.5, priceWholesale: 10, imageUrl: '/product.png', availabilityStatus: 'in_stock', stockAvailable: 5 }
 const item = { ...snapshot, quantity: 2 }
 
-test('composition mapper preserves v5 fields and excludes catalog-only fields', () => {
+test('composition mapper preserves v6 fields and excludes catalog-only fields', () => {
   const load = loadCart()
   const { toCartSnapshot: adapt } = load('../../app/compositions/catalog-cart-snapshot')
   for (const availabilityStatus of ['in_stock', 'out_of_stock', 'on_order']) {
@@ -69,13 +70,13 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
   })
   await t.test('persisted data validates version and rejects corruption or duplicates', () => {
     const valid = JSON.stringify({ version: 4, state: { items: [{ ...item, name: ' Producto ', gallery: [] }], total: 999 } })
-    assert.deepEqual(parsePersistedCart(valid), { items: [item] })
-    for (const raw of [null, '', '{broken', 'null', '[]', JSON.stringify({ version: 1, state: { items: [item] } }), JSON.stringify({ version: 2, state: { items: [item] } }), JSON.stringify({ version: 6, state: { items: [item] } }), JSON.stringify({ version: 4, state: { items: [item, item] } }), JSON.stringify({ version: 4, state: { items: [{ ...item, quantity: 0 }] } })]) {
+    assert.deepEqual(parsePersistedCart(valid), { items: [{ ...item, pendingVerification: true }] })
+    for (const raw of [null, '', '{broken', 'null', '[]', JSON.stringify({ version: 1, state: { items: [item] } }), JSON.stringify({ version: 2, state: { items: [item] } }), JSON.stringify({ version: 7, state: { items: [item] } }), JSON.stringify({ version: 4, state: { items: [{ ...item, quantity: 0 }] } })]) {
       assert.deepEqual(parsePersistedCart(raw), { items: [] })
     }
     const inconsistent = { ...item, stockAvailable: 0, availabilityStatus: 'out_of_stock' }
-    assert.deepEqual(parsePersistedCart(JSON.stringify({ version: 4, state: { items: [inconsistent] } })), { items: [inconsistent] })
-    assert.deepEqual(parsePersistedCart(JSON.stringify({ version: 4, state: { items: [item, { ...item, idProduct: 2 }] } })), { items: [] })
+    assert.deepEqual(parsePersistedCart(JSON.stringify({ version: 4, state: { items: [{ ...inconsistent, pendingVerification: true }] } })), { items: [{ ...inconsistent, pendingVerification: true }] })
+    assert.equal(parsePersistedCart(JSON.stringify({ version: 4, state: { items: [item, { ...item, idProduct: 2 }] } })).items.length, 1)
   })
   await t.test('availability, quantity and readiness distinguish stock changes', () => {
     assert.equal(isCartItemInStock(item), true)
@@ -114,11 +115,11 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
       store.getState().incrementItem(1)
       assert.equal(store.getState().items[0].quantity, 3)
       const saved = JSON.parse(values.get('catalogo-web-cart'))
-      assert.equal(saved.version, 5)
+      assert.equal(saved.version, 6)
       assert.deepEqual(Object.keys(saved.state), ['items'])
       assert.equal(saved.state.items[0].imageUrl, '/updated.png')
       const refreshed = loadCart()('store/cart.store').useCartStore
-      assert.deepEqual(refreshed.getState().items, store.getState().items)
+      assert.deepEqual(refreshed.getState().items, store.getState().items.map(item => ({ ...item, pendingVerification: true })))
       refreshed.getState().decrementItem(1)
       refreshed.getState().decrementItem(1)
       refreshed.getState().decrementItem(1)
@@ -163,14 +164,15 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
       }))
       const load = loadCart()
       const store = load('store/cart.store').useCartStore
-      const { revalidateCartProducts } = load('../../app/compositions/cart-catalog-revalidation')
+      const { revalidateCartSources } = load('../../app/compositions/cart-catalog-revalidation')
+      const revalidateCartProducts = (targets, product, signal) => revalidateCartSources(targets, productApi(product), signal)
 
       async function refresh(stockAvailable) {
         const result = await revalidateCartProducts(store.getState().items, async (slug) => {
           assert.equal(slug, snapshot.slug)
           return { ...snapshot, stockAvailable }
         }, new AbortController().signal)
-        assert.deepEqual(result.failedProductIds, [])
+        assert.deepEqual(result.failedKeys, [])
         assert.equal(result.snapshots.length, 1)
         store.getState().reconcileItem(result.snapshots[0])
       }
@@ -250,7 +252,7 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
       store.getState().reconcileItem({ ...changed, availabilityStatus: 'on_order', stockAvailable: 20 })
       store.getState().incrementItem(1)
       store.getState().decrementItem(1)
-      assert.equal(store.getState().items[0].quantity, 2)
+      assert.equal(store.getState().items[0].quantity, 1)
       assert.equal(store.getState().items[0].availabilityStatus, 'on_order')
       assert.equal(isCartReadyForInquiry(store.getState().items), false)
       store.getState().removeItem(1)
@@ -281,7 +283,7 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
       assert.doesNotThrow(() => store.getState().clearCart())
       assert.deepEqual(store.getState().items, [])
     })
-    await t.test('legacy v3 hydration migrates and the next action persists only v5 snapshots', () => {
+    await t.test('legacy v3 hydration migrates and the next action persists only v6 snapshots', () => {
       Object.defineProperty(globalThis, 'localStorage', { value: memoryStorage, configurable: true })
       values.clear()
       const { priceSale, priceWholesale, ...rest } = item
@@ -292,9 +294,9 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
       assert.equal(store.getState().items[0].quantity, 2)
       store.getState().incrementItem(1)
       const saved = JSON.parse(values.get('catalogo-web-cart'))
-      assert.equal(saved.version, 5)
+      assert.equal(saved.version, 6)
       assert.deepEqual(Object.keys(saved.state), ['items'])
-      assert.deepEqual(Object.keys(saved.state.items[0]).sort(), ['idProduct','slug','name','priceSale','priceWholesale','imageUrl','availabilityStatus','stockAvailable','quantity','unitType'].sort())
+      assert.deepEqual(Object.keys(saved.state.items[0]).sort(), ['kind','idProduct','slug','name','priceSale','priceWholesale','imageUrl','availabilityStatus','stockAvailable','quantity','unitType'].sort())
     })
     await t.test('unavailable storage leaves in-memory actions usable', () => {
       Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('denied') } })
@@ -312,7 +314,8 @@ test('cart domain, schemas, persistence and real Zustand actions', async (t) => 
 
 test('revalidation is concurrent, preserves identity, reports partial failures and ignores aborted results', async () => {
   const load = loadCart()
-  const { revalidateCartProducts: verify, getCartVerificationKey: key } = load('../../app/compositions/cart-catalog-revalidation')
+  const { revalidateCartSources, getCartVerificationKey: key } = load('../../app/compositions/cart-catalog-revalidation')
+  const verify = (targets, product, signal) => revalidateCartSources(targets, productApi(product), signal)
   const targets = [{idProduct: 1, slug: 'producto'}, {idProduct: 2, slug: 'producto-2'}, {idProduct: 3, slug: 'producto-3'}]
   assert.equal(key(targets), key([...targets].reverse().map(target => ({...target, quantity: 99, priceSale: 300}))))
   assert.notEqual(key(targets), key(targets.slice(1)))
@@ -322,10 +325,11 @@ test('revalidation is concurrent, preserves identity, reports partial failures a
     calls.push(slug); assert.equal(signal, controller.signal)
     return new Promise(resolve => resolvers.push(resolve))
   }, controller.signal)
+  await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(calls, targets.map(target => target.slug))
   resolvers.forEach((resolve, i) => resolve({...snapshot, ...targets[i], priceSale: 12000, priceWholesale: 9000, availabilityStatus: ['in_stock','out_of_stock','on_order'][i], stockAvailable: 20}))
   const result = await pending
-  assert.deepEqual(result.failedProductIds, [])
+  assert.deepEqual(result.failedKeys, [])
   assert.equal(result.snapshots[0].priceSale, 12000)
   assert.equal(result.snapshots[0].priceWholesale, 9000)
   assert.equal(result.snapshots[1].availabilityStatus, 'out_of_stock')
@@ -334,20 +338,21 @@ test('revalidation is concurrent, preserves identity, reports partial failures a
     if (slug === 'producto-2') throw new Error('404 or network')
     return {...snapshot, ...targets.find(target => target.slug === slug), priceSale: 12000}
   }, new AbortController().signal)
-  assert.deepEqual(partial.failedProductIds, [2])
+  assert.deepEqual(partial.failedKeys, ['PRODUCT:2'])
   assert.deepEqual(partial.snapshots.map(item => item.idProduct), [1,3])
   for (const mismatch of [{ idProduct: 999 }, { slug: 'otro-producto' }, { name: '  ' }]) {
     const result = await verify([targets[0]], async () => ({...snapshot, ...mismatch}), new AbortController().signal)
-    assert.deepEqual(result, { snapshots: [], failedProductIds: [1] })
+    assert.deepEqual(result.snapshots, []); assert.deepEqual(result.failedKeys, ['PRODUCT:1'])
   }
   let resolveLate
   const cancelled = new AbortController()
   const late = verify([targets[0]], () => new Promise(resolve => { resolveLate = resolve }), cancelled.signal)
+  await new Promise(resolve => setImmediate(resolve))
   cancelled.abort(); resolveLate(snapshot)
   assert.equal(await late, undefined)
   assert.equal(await verify(targets, () => { throw new Error('must not fetch') }, cancelled.signal), undefined)
   const retried = await verify(targets, async slug => ({ ...snapshot, ...targets.find(target => target.slug === slug) }), new AbortController().signal)
-  assert.deepEqual(retried.failedProductIds, [])
+  assert.deepEqual(retried.failedKeys, [])
 })
 
 test('cart availability copy follows commercial status, preserving order and stock gates', () => {

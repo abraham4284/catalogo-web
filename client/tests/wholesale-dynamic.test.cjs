@@ -19,7 +19,7 @@ const { CartPricingStatus } = load('features/cart/components/CartPricingStatus')
 const { buildWhatsAppCheckoutMessage } = load('features/whatsapp/domain/whatsapp-message')
 const amount = { wholesaleEnabled:true, wholesaleQualificationType:'AMOUNT', wholesaleMinimumAmount:50000, wholesaleMinimumQuantity:null }
 const quantity = { ...amount, wholesaleQualificationType:'QUANTITY', wholesaleMinimumAmount:null, wholesaleMinimumQuantity:3 }
-const item = { idProduct:1, slug:'uno', name:'Uno', unitType:'UNIT', priceSale:20000, priceWholesale:10000, quantity:1, stockAvailable:20, availabilityStatus:'in_stock', imageUrl:null }
+const item = { kind: 'PRODUCT', idProduct:1, slug:'uno', name:'Uno', unitType:'UNIT', priceSale:20000, priceWholesale:10000, quantity:1, stockAvailable:20, availabilityStatus:'in_stock', imageUrl:null }
 const business = { name:'Vitruno', slug:'vitruno', logoUrl:null, businessType:null }
 const product = { ...item, description:null, price:20000, category:{idProductCategory:1,name:'Prueba',slug:'prueba'}, saleMode:'stock',availabilityNote:null,secondaryImageUrl:null,gallery:[],richContent:null }
 
@@ -64,7 +64,7 @@ test('AMOUNT preserves wholesale rounding at 49,999.99 / 50,000 / 50,000.01', ()
     const result=pricing([{...item,priceSale:80000,priceWholesale:candidate}],amount)
     assert.equal(result.wholesaleCandidateAmount,candidate); assert.equal(result.effectivePricingType,tier)
   }
-  assert.equal(pricing([{...item,unitType:null,priceWholesale:50000}],amount).effectivePricingType,'WHOLESALE')
+  assert.equal(pricing([{...item,unitType:null,priceWholesale:50000}],amount).effectivePricingType,'RETAIL')
 })
 
 test('invalid active rules fail closed without breaking business or retail browsing', () => {
@@ -97,25 +97,25 @@ test('v3/v4/v5 hydration preserves products and quantities but requires fresh un
   for (const version of [3,4,5]) {
     const old = version===3 ? {...item,price:item.priceSale} : item
     const state=parsePersistedCart(JSON.stringify({version,state:{items:[{...old,quantity:3}]}}))
-    assert.equal(state.items[0].quantity,3); assert.equal(state.items[0].unitType,null)
+    assert.equal(state.items[0].quantity,3); assert.equal(state.items[0].unitType,version>=5?'UNIT':null); assert.equal(state.items[0].pendingVerification,true)
     assert.equal(state.items[0].priceSale,20000)
     assert.equal(pricing(state.items,quantity).effectivePricingType,'RETAIL')
     if(version===3) assert.equal(state.items[0].priceWholesale,null)
   }
 })
 
-test('Zustand persists v5, reconciles UNIT to KG, and keeps quantities through rehydrate', () => {
+test('Zustand persists v6, reconciles UNIT to KG, and keeps quantities through rehydrate', () => {
   const descriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage'), values=new Map()
   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)}})
   try {
     const {useCartStore:store}=load('features/cart/store/cart.store')
     store.getState().addItem(item); store.getState().addItem(item); store.getState().addItem(item)
     assert.equal(pricing(store.getState().items,quantity).effectivePricingType,'WHOLESALE')
-    assert.equal(JSON.parse(values.get('catalogo-web-cart')).version,5)
+    assert.equal(JSON.parse(values.get('catalogo-web-cart')).version,6)
     store.persist.rehydrate()
-    assert.equal(store.getState().items[0].unitType,null)
+    assert.equal(store.getState().items[0].unitType,'UNIT'); assert.equal(store.getState().items[0].pendingVerification,true)
     assert.equal(pricing(store.getState().items,quantity).effectivePricingType,'RETAIL')
-    store.getState().reconcileItem(item)
+    store.getState().applyVerification(store.getState().commerceRevision,{snapshots:[item],products:{1:item},policy:quantity,failedKeys:[]})
     assert.equal(pricing(store.getState().items,quantity).effectivePricingType,'WHOLESALE')
     store.getState().reconcileItem({...item,unitType:'KG'})
     assert.equal(store.getState().items[0].quantity,3)
@@ -142,14 +142,14 @@ test('checkout message and summary use the same recalculated lines after policy/
     const message=buildWhatsAppCheckoutMessage(items,result.effectivePricingType)
     const {formatCurrency}=load('shared/utils/format-currency')
     assert(message.includes(formatCurrency(result.effectiveSubtotal)))
-    assert(message.includes(result.effectivePricingType==='WHOLESALE'?'Compra mayorista':'Compra minorista'))
+    assert(message.includes(result.effectivePricingType==='WHOLESALE'?'propuesta mayorista estimada':'propuesta minorista estimada'))
   }
 })
 
 
 test('storage echo comparison prevents cross-tab revalidation loops but detects all changed fields', () => {
  const {hasSamePersistedCart:same}=load('features/cart/store/cart.storage')
- const raw=JSON.stringify({version:5,state:{items:[item]}})
+ const raw=JSON.stringify({version:6,state:{items:[item]}})
  assert(same(raw,[item]))
  for(const patch of [{unitType:'KG'},{priceSale:1},{priceWholesale:null},{stockAvailable:1},{quantity:2},{name:'Otro'}])assert.equal(same(raw,[{...item,...patch}]),false)
  assert.equal(same('{broken',[item]),false)
