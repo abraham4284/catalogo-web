@@ -156,7 +156,8 @@ test('catalog search explains product/category search with a visible label and k
 })
 
 test('catalog search submits explicitly, trims the term and clears through the existing callback',()=>{
- const {CatalogSearch}=load('features/catalog/components/CatalogSearch')
+ const r=require('./commercial-runtime.cjs').runtime({react:{useState:()=>[undefined,()=>{}]}, '@phosphor-icons/react/dist/csr/X':{XIcon:noop}})
+ const {CatalogSearch}=r.load('features/catalog/components/CatalogSearch')
  const values=[],tree=CatalogSearch({search:'anterior',onSearch:value=>values.push(value)})
  const nativeFormData=global.FormData
  let prevented=0
@@ -172,6 +173,7 @@ test('catalog search submits explicitly, trims the term and clears through the e
  assert.deepEqual(values,['auriculares','bluetooth',''])
  tree.props.children[1].props.children[2].props.onClick()
  assert.deepEqual(values,['auriculares','bluetooth','',''])
+ r.dispose()
 })
 
 test('cards show out_of_stock once over the image and keep other states below prices',()=>{
