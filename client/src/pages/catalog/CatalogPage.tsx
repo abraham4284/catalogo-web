@@ -21,7 +21,7 @@ import {
 export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = readCatalogFilters(searchParams);
-  const { categories, products: state, retry } = useCatalogListing(filters);
+  const { categories, products: state, retry, searchError } = useCatalogListing(filters);
   const resultsTopRef = useRef<HTMLDivElement>(null);
   const { key } = useLocation();
   const navigationType = useNavigationType();
@@ -66,7 +66,11 @@ export function CatalogPage() {
       <WholesaleNotice inquiryHref={getWhatsAppWholesaleInquiryHref()} />
       <div className="space-y-6">
       <CatalogSearch
+        key={JSON.stringify([filters.search, filters.categorySlug])}
         search={filters.search}
+        categorySlug={filters.categorySlug}
+        categories={categories.status === 'success' ? categories.data : []}
+        onRemoveCategory={() => setSearchParams(createCatalogSearchParams({ ...filters, categorySlug: undefined, page: 1 }))}
         onSearch={(search) =>
           setSearchParams(
             createCatalogSearchParams({ ...filters, search, page: 1 }),
@@ -81,7 +85,7 @@ export function CatalogPage() {
       )}
       </div>
       <div ref={resultsTopRef} data-catalog-results className="space-y-6">
-        {state.status === "loading" && <CatalogLoadingState />}
+        {!searchError && state.status === "loading" && <CatalogLoadingState />}
         {state.status === "error" && (
           <CatalogErrorState message={state.message} onRetry={retry} />
         )}
@@ -103,9 +107,10 @@ export function CatalogPage() {
                   )}
                 />
               ) : (
-                <CatalogEmptyState
-                  filtered={Boolean(filters.search || filters.categorySlug)}
-                />
+                <div className="space-y-3">
+                  <CatalogEmptyState filtered={Boolean(filters.search || filters.categorySlug)} />
+                  {filters.search && filters.categorySlug && <button type="button" onClick={() => setSearchParams(createCatalogSearchParams({ ...filters, categorySlug: undefined, page: 1 }))} className="min-h-11 rounded-lg border px-4 py-2 underline focus-visible:outline-2 focus-visible:outline-ring">Buscar en todo VITRUNO</button>}
+                </div>
               )}
             </section>
             <CatalogPaginationControls

@@ -1,6 +1,8 @@
 # Estado vigente
 
-Current phase: hotfix de enlace Combos permanente implementado/validado localmente sobre F2.5; QA/promoción manual, dispositivos/hosting y deuda histórica npm pendientes.
+Current phase: F2.6-B4 búsqueda pública y categoría activa implementada/validada localmente; QA/promoción manual, backend publicado/dispositivos/hosting y deuda histórica npm pendientes.
+
+- F2.6-B4 (2026-12-11): búsqueda conserva categoría hasta X explícita. Etiqueta compartida principal/flotante con nombre API/fallback, navegación real tras cierre sin borradores implícitos y escape en vacío. Validación única150/8 en UI/URL/schema, sin truncar; URLs inválidas no consultan productos, categorías siguen independientes. Ranking/COUNT/AND solo backend;24 por página, cancelación y lógica comercial intactos.233/233 tests,22/22 focalizados, lint/build/diff PASS; aviso >500kB existente. Edge en diez tamaños y dos pestañas con fixtures,145GET/cero errores JS. Contrato contrastado en checkout productor dev; master local976c043 anterior, remoto/despliegue F2.6 no acreditados. Informe docs/vitruno-f26-b4-busqueda-publica-validation.md con PR/rollback manual y límites. Dispositivos/teclado real/zoom nativo y promoción dev → qa → master pendientes.
 
 - HOTFIX navegación (2026-12-07): Combos permanente desde storeNavigation en Header/menú/Footer, sin filtros ni props de existencia. Eliminados store/GET limit=1 y escritura lateral de useBundles; Home conserva su propia lógica de contenido. Se corrige dependencia asíncrona de visibilidad sin atribuir la causa de un posible cero inesperado del backend. Sin cambios de contrato v2, pricing, skeletons, carrito o WhatsApp. 226/226 pruebas, commercial-ux9/9, lint/build/diff check PASS; Edge375/1440 con vacío,500,fallo de red,parse inválido y timeout15s:34 checks/50GET/cero errores JS/cero limit=1. Aviso >500kB conservado. Evidencia y límites en entrada HOTFIX de docs/tasks.md. Publicación manual dev → qa → master pendiente.
 

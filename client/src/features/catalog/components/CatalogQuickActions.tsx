@@ -40,6 +40,8 @@ export function CatalogQuickActions({ categories, categoryStatus, filters, produ
 
   function search(value: string, categorySlug?: string) {
     searchDestinationRef.current = getCatalogHref({ ...filters, search: value, categorySlug, page: 1 })
+    // The results reload removes this trigger; return focus to the stable main instead.
+    triggerRef.current = null
     setOpen(false)
   }
 
@@ -101,7 +103,7 @@ export function CatalogQuickActions({ categories, categoryStatus, filters, produ
                     ))}
                   </ul>
                 </div>
-              ) : <QuickCatalogSearch categories={categories} filters={filters} onSearch={search} />}
+              ) : <QuickCatalogSearch key={JSON.stringify([filters.search, filters.categorySlug])} categories={categories} filters={filters} onSearch={search} />}
             </Dialog.Popup>
           </Dialog.Portal>
         </Dialog.Root>,

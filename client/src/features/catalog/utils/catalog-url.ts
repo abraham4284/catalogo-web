@@ -1,4 +1,5 @@
 import { catalogSlugSchema } from '../schemas/catalog.schemas'
+import { validateCatalogSearch } from './catalog-search'
 
 export type CatalogFilters = { page: number; search?: string; categorySlug?: string }
 
@@ -9,7 +10,9 @@ function readPositiveInteger(value: string | null): number | undefined {
 }
 
 export function readCatalogFilters(params: URLSearchParams): CatalogFilters {
-  const search = (params.get('search') ?? '').trim().slice(0, 150)
+  const rawSearch = params.get('search') ?? ''
+  const validation = validateCatalogSearch(rawSearch)
+  const search = validation.valid ? validation.value : rawSearch
   return {
     page: readPositiveInteger(params.get('page')) ?? 1,
     categorySlug: readCategorySlug(params.get('categoria')),
@@ -19,7 +22,8 @@ export function readCatalogFilters(params: URLSearchParams): CatalogFilters {
 
 export function createCatalogSearchParams(filters: CatalogFilters): URLSearchParams {
   const params = new URLSearchParams()
-  const search = filters.search?.trim().slice(0, 150)
+  const validation = validateCatalogSearch(filters.search)
+  const search = validation.valid ? validation.value : filters.search
   if (search) params.set('search', search)
   const categorySlug = readCategorySlug(filters.categorySlug)
   if (categorySlug) params.set('categoria', categorySlug)

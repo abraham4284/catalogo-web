@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { validateCatalogSearch } from '../utils/catalog-search'
 import { commercialDateSchema, promotionsSchema } from '@/shared/commercial/commercial.schemas'
 import { productUnitTypeSchema } from '@/shared/schemas/product-unit'
 import { wholesalePolicySchema } from '@/shared/schemas/wholesale-policy'
@@ -93,7 +94,12 @@ export const catalogErrorEnvelopeSchema = z.object({
 export const catalogProductsQuerySchema = z.object({
   page: z.number().int().positive().optional(),
   limit: z.number().int().min(1).max(60).optional(),
-  search: z.string().trim().max(150).optional(),
+  search: z.string().transform((value, context) => {
+    const result = validateCatalogSearch(value)
+    if (result.valid) return result.value
+    context.addIssue({ code: 'custom', message: result.message })
+    return z.NEVER
+  }).optional(),
   categorySlug: catalogSlugSchema.optional(),
 }).transform((query) => {
   if (query.search === '') delete query.search

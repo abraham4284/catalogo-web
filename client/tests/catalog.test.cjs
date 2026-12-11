@@ -195,7 +195,7 @@ test('catalog URL filters validate categoria and preserve search and pagination'
   assert.equal(href({ ...filters, categorySlug: undefined, page: 1 }), '/productos?search=auricular')
   assert.equal(href({ ...filters, search: '', page: 1 }), '/productos?categoria=categoria-prueba')
   assert.equal(href({ page: 1 }), '/productos')
-  assert.equal(read(new URLSearchParams({search: 'x'.repeat(200)})).search.length, 150)
+  assert.equal(read(new URLSearchParams({search: 'x'.repeat(200)})).search.length, 200)
 })
 
 test('catalog presentation errors hide technical messages and omit cancellations', () => {

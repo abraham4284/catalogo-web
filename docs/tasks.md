@@ -1,5 +1,15 @@
 # Trabajo
 
+## F2.6-B4 — Búsqueda pública y categoría activa — 2026-12-11
+- [x] Dev limpio/base34c3333; contrastar contrato F2.6 y validación pública en checkout Cajora solo lectura. Su master local976c043 es anterior; despliegue/master remoto no acreditados.
+- [x] Validación pura compartida UI/URL/Zod:150 caracteres antes de colapso y8 tokens, sin slice; URL inválida conserva texto/categoría y no consulta productos.
+- [x] Etiqueta accesible compartida, nombre real/fallback y X44px en principal/flotante; mantiene categoría al buscar y texto confirmado al quitarla, sin enviar borradores.
+- [x] Navegación tras cierre Base UI y foco estable; limpiar texto/categoría independientemente, filtros/paginación/historial URL y escape global explícito en vacío.
+- [x] Backend conserva orden/COUNT/AND; cero GET por tecla/estado visual, abort/dedupe y24 por página preservados. Sin cambios a lógica comercial, Home/nav, dependencias, env o productor.
+- [x] 233/233 tests,22/22 focalizados, lint/build/diff check PASS; aviso >500kB existente. Edge con fixtures en diez tamaños y dos pestañas,145 GET públicos totales/cero errores JS.
+- [x] Informe único docs/vitruno-f26-b4-busqueda-publica-validation.md, evidencia y commit/PR dev → qa en texto; sin publicación.
+- [ ] Propietario: verificar backend F2.6 publicado, promover manualmente dev → qa → master; smoke autorizado, teclado/dispositivos físicos y zoom nativo200% pendientes.
+
 ## HOTFIX — Combos permanente en navegación — 2026-12-07
 - [x] Comprobar dev limpio antes de editar; base 0e336b88b3504b4fad2c0d80eba1dd14a530916d.
 - [x] Diagnóstico: dos fuentes asíncronas escribían exists según totalRecords; cero ocultaba rutas válidas. No se determinó por qué una API real podría responder cero inesperadamente; sin atribución a infraestructura.
