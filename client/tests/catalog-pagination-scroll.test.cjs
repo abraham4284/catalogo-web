@@ -68,6 +68,13 @@ test('submitting a search resets page one and preserves the selected category',(
   assert.deepEqual(page.searches,[{page:1,search:'bluetooth',categorySlug:'auriculares'}])
 })
 
+test('removing category from the main search preserves confirmed text and resets page',()=>{
+  const page=pageHarness('page=3&categoria=perfumeria&search=auricular+F9')
+  const tree=page.render()
+  findComponent(tree,page.catalog.CatalogSearch).props.onRemoveCategory()
+  assert.deepEqual(page.searches,[{page:1,search:'auricular F9',categorySlug:undefined}])
+})
+
 test('clearing search resets page one without removing the category',()=>{
   const page=pageHarness('page=2&categoria=auriculares&search=bluetooth')
   const tree=page.render()
